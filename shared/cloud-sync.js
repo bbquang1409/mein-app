@@ -1,22 +1,21 @@
 // Mein App · Shared Google Sign-In & Cloud Firestore Sync (Methodik + C1)
-// Dùng trực tiếp Firebase Modular SDK qua CDN, không cần build step.
-// Tự động fallback an toàn sang chế độ offline (localStorage) khi không có mạng hoặc mở qua file://.
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-app.js";
+// Dùng Firebase Modular SDK v10.14.1 (ổn định trên Chrome, Safari iOS/iPadOS và Edge).
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getAuth,
   GoogleAuthProvider,
+  browserLocalPersistence,
+  setPersistence,
   signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
   signOut as fbSignOut,
   onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.3.1/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore,
   doc,
   getDoc,
   setDoc
-} from "https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDNbheiHAPiMfw0NSlamt8wlu0PgPRZhQo",
@@ -32,10 +31,11 @@ const isSupportedOrigin = location.protocol === "https:" || location.hostname ==
 
 let app = null, auth = null, db = null, provider = null;
 let currentUser = null;
-let syncStatus = isSupportedOrigin ? "idle" : "local-only"; // idle | syncing | synced | offline | error | local-only
+let syncStatus = isSupportedOrigin ? "idle" : "local-only";
 let syncMessage = isSupportedOrigin ? "" : "Mở qua GitHub Pages để bật đồng bộ Google";
 const listeners = new Set();
 const timers = {};
+let signingIn = false;
 
 function emit() {
   const payload = { user: currentUser, status: syncStatus, message: syncMessage, supported: isSupportedOrigin };
@@ -50,14 +50,15 @@ if (isSupportedOrigin) {
     provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
 
-    getRedirectResult(auth).catch(() => {});
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     onAuthStateChanged(auth, user => {
       currentUser = user || null;
+      signingIn = false;
       if (user) {
         syncStatus = "synced";
         syncMessage = `Đã đăng nhập · ${user.email}`;
-      } else {
+      } else if (syncStatus !== "error") {
         syncStatus = "idle";
         syncMessage = "";
       }
@@ -65,31 +66,58 @@ if (isSupportedOrigin) {
     });
   } catch (err) {
     syncStatus = "error";
-    syncMessage = "Không khởi tạo được đồng bộ đám mây.";
+    syncMessage = "Lỗi khởi tạo Firebase: " + (err?.message || err);
     emit();
   }
 }
 
 async function signIn() {
   if (!isSupportedOrigin || !auth || !provider) {
-    alert("Đồng bộ Google chỉ hoạt động khi mở qua web (GitHub Pages hoặc localhost). Hiện tại app vẫn lưu bình thường trên trình duyệt này.");
+    alert("Đồng bộ Google chỉ hoạt động khi mở qua web (GitHub Pages hoặc localhost).");
     return null;
   }
+  if (signingIn) {
+    // Cho phép thử lại nếu lần trước bị kẹt
+    signingIn = false;
+  }
+  signingIn = true;
+  syncStatus = "syncing";
+  syncMessage = "Đang mở cửa sổ đăng nhập Google… (kiểm tra nếu trình duyệt chặn popup)";
+  emit();
+
+  // Tránh treo vĩnh viễn nếu popup bị chặn ngầm
+  const guard = setTimeout(() => {
+    if (signingIn && !currentUser) {
+      signingIn = false;
+      syncStatus = "error";
+      syncMessage = "Cửa sổ đăng nhập Google không phản hồi. Hãy cho phép Popup cho trang này rồi bấm thử lại.";
+      emit();
+    }
+  }, 25000);
+
   try {
-    syncStatus = "syncing";
-    syncMessage = "Đang đăng nhập Google…";
-    emit();
     const res = await signInWithPopup(auth, provider);
+    clearTimeout(guard);
+    signingIn = false;
+    currentUser = res.user;
+    syncStatus = "synced";
+    syncMessage = `Đã đăng nhập · ${res.user.email}`;
+    emit();
     return res.user;
   } catch (err) {
-    if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
-      await signInWithRedirect(auth, provider);
-      return null;
-    }
+    clearTimeout(guard);
+    signingIn = false;
     syncStatus = "error";
-    syncMessage = err?.code === "auth/popup-closed-by-user"
-      ? "Đã hủy đăng nhập."
-      : "Đăng nhập thất bại (" + (err?.code || "lỗi mạng") + ").";
+    const code = err?.code || "unknown";
+    if (code === "auth/popup-closed-by-user") {
+      syncMessage = "Quang vừa đóng cửa sổ đăng nhập Google. Bấm lại khi sẵn sàng.";
+    } else if (code === "auth/popup-blocked") {
+      syncMessage = "Trình duyệt đang chặn cửa sổ bật lên (Popup). Hãy bấm biểu tượng chặn popup trên thanh địa chỉ để cho phép.";
+    } else if (code === "auth/unauthorized-domain") {
+      syncMessage = "Tên miền chưa được cấp phép trong Firebase Authorized domains (" + location.hostname + ").";
+    } else {
+      syncMessage = "Lỗi đăng nhập (" + code + "): " + (err?.message || "");
+    }
     emit();
     return null;
   }
@@ -99,6 +127,10 @@ async function signOut() {
   if (!auth) return;
   try {
     await fbSignOut(auth);
+    currentUser = null;
+    syncStatus = "idle";
+    syncMessage = "Đã đăng xuất.";
+    emit();
   } catch {}
 }
 
@@ -116,7 +148,7 @@ async function pull(namespace) {
     return snap.exists() ? snap.data() : null;
   } catch (err) {
     syncStatus = navigator.onLine ? "error" : "offline";
-    syncMessage = navigator.onLine ? "Không tải được dữ liệu cloud." : "Đang ngoại tuyến · Lưu cục bộ.";
+    syncMessage = navigator.onLine ? "Lỗi đọc Firestore (" + (err?.code || "lỗi") + ")." : "Đang ngoại tuyến · Lưu cục bộ.";
     emit();
     return null;
   }
@@ -139,7 +171,7 @@ async function pushNow(namespace, payload) {
     return true;
   } catch (err) {
     syncStatus = navigator.onLine ? "error" : "offline";
-    syncMessage = navigator.onLine ? "Lỗi ghi cloud · Đã lưu cục bộ." : "Ngoại tuyến · Đã lưu cục bộ.";
+    syncMessage = navigator.onLine ? "Lỗi ghi Firestore (" + (err?.code || "lỗi") + ")." : "Ngoại tuyến · Đã lưu cục bộ.";
     emit();
     return false;
   }
