@@ -6,13 +6,14 @@ const QUIZ = window.METHODIK_QUIZ;
 const ACTS = window.METHODIK_ACTIVITIES;
 const KOFFER = window.METHODIK_KOFFER;
 const TRACKS = window.METHODIK_TRACKS;
+const PILOTS = window.METHODIK_PILOTS || {};
 const TOTAL_DAYS = WEEKS.length * 7; // 126 buổi
 
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'methodik-quang-v3';
 const THEME_KEY = 'methodik-theme-v3';
 const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const pad = x => ('0' + x).slice(-2);
+const pad = x => String(x).padStart(2, '0');
 
 let db = { i: 0, logs: {}, lehr: {}, updatedAt: 0 };
 let warn = '', backMsg = '', view = 0, run = 0, path = 0;
@@ -485,7 +486,7 @@ function resetDay() {
   if (!confirm('Đặt lại đồng hồ, hoạt động, điểm và trạng thái hoàn thành của buổi này? Ghi chú vẫn được giữ.')) return;
   run = 0;
   const l = log();
-  for (const k of ['answers', 'answer', 'act', 'done', 'c0', 'c1']) delete l[k];
+  for (const k of ['answers', 'answer', 'act', 'p', 'ev', 'warmup', 'done', 'c0', 'c1', 't0', 't1', 't2', 'savedMerk']) delete l[k];
   l.sec = 1800; l.stage = 0;
   render(); backupNow();
 }
@@ -499,11 +500,19 @@ function finishDay() {
   backupNow();
 }
 function entries() {
-  return Object.entries(db.logs).filter(([, l]) => l && (l.work || l.start || l.next || l.read || l.done || l.answers || l.savedMerk || l.t0 || l.t1 || l.t2));
+  return Object.entries(db.logs).filter(([, l]) => l && (l.work || l.start || l.next || l.read || l.done || l.answers || l.savedMerk || l.t0 || l.t1 || l.t2 || l.p || l.ev));
 }
 function formatNote(j, x) {
   const w = WEEKS[Math.floor(j / 7)], d = DAYS[j % 7];
+  const ev = x.ev || {};
+  const evList = [
+    ev.heard ? '♫ Đã nghe' : '',
+    ev.recognized ? '✓ Đã nhận diện' : '',
+    ev.rehearsed ? '▶ Đã diễn tập' : '',
+    ev.classroom ? '★ Đã thử trên lớp' : ''
+  ].filter(Boolean);
   const tags = [
+    evList.length ? `Bằng chứng: ${evList.join(' · ')}` : '',
     x.savedMerk ? `★ Merksatz: ${w.merksatz}` : '',
     x.t0 ? '✓ Đã nắm chắc ý chính' : '',
     x.t1 ? '✓ Sẽ thử áp dụng trên lớp / DL' : '',
@@ -511,7 +520,7 @@ function formatNote(j, x) {
   ].filter(Boolean);
   return [
     x.answers ? `Trắc nghiệm lần đầu · ${qScore(j, x)}/3` : '',
-    `${d[0]} · ${x.done || 'Đang học'}`,
+    `Buổi ${pad(j + 1)} · ${d[0]} · ${x.done || 'Đang học'}`,
     w.tasks[j % 7],
     ...tags,
     ...['start', 'read', 'work', 'next'].map((k, m) => x[k] ? `${['Dự đoán', 'Ghi chú lý thuyết', 'Bài làm', 'Áp dụng'][m]} — ${x[k]}` : '')
@@ -577,6 +586,287 @@ function warmupIndex(i) {
   return b + ((i % 7) + 1) % 7;
 }
 
+function pilotSet(k, v) {
+  const l = log();
+  l.p ??= {};
+  l.p[k] = v;
+  save(); render();
+}
+function pilotEv(k) {
+  const l = log();
+  l.ev ??= {};
+  l.ev[k] = !l.ev[k];
+  if (k === 'rehearsed' || k === 'classroom') {
+    l.done = l.done || new Date().toLocaleDateString('vi-VN');
+  }
+  save(); render();
+}
+function pilotClassify(idx, g) {
+  const l = log();
+  l.p ??= {};
+  l.p.cls ??= {};
+  l.p.cls[idx] = g;
+  l.p.clsChecked = false;
+  save(); render();
+}
+function pilotCheckClassify() {
+  const l = log();
+  l.p ??= {};
+  l.p.clsChecked = true;
+  l.ev ??= {};
+  l.ev.recognized = true;
+  save(); render();
+}
+function pilotPhonetikPick(slotIdx, choiceText) {
+  const l = log();
+  l.p ??= {};
+  l.p.slots ??= {};
+  l.p.slots[slotIdx] = choiceText;
+  l.p.slotsChecked = false;
+  save(); render();
+}
+function pilotCheckPhonetik() {
+  const l = log();
+  l.p ??= {};
+  l.p.slotsChecked = true;
+  l.ev ??= {};
+  l.ev.rehearsed = true;
+  save(); render();
+}
+function pilotPortfolioStatus(itemId, st) {
+  const l = log();
+  l.p ??= {};
+  l.p.pf ??= {};
+  l.p.pf[itemId] = st;
+  save(); render();
+}
+function pilotLoadSamplePlan() {
+  const sample = PILOTS[125]?.samplePlan;
+  if (!sample) return;
+  db.lehr = {
+    topic: sample.topic,
+    level: 'A1 · 90 phút',
+    goal: sample.goal,
+    t0: '10′', l0: 'Đưa ảnh lịch gạch thứ Hai', s0: 'Đoán chủ đề gọi điện', m0: 'Plenum / Tranh',
+    t1: '20′', l1: 'Phát đoạn nghe mẫu 2 lượt', s1: 'Rút ra 3 cụm Termin', m1: 'EA → PA',
+    t2: '15′', l2: 'Giao bài điền 8 câu (có thể cắt khi còn 60′)', s2: 'Điền ô trống & luyện Hilfekarte', m2: 'PA + Hilfekarte',
+    t3: '20′', l3: 'Phát phiếu lịch A/B có ràng buộc khác nhau', s3: 'Đóng vai gọi điện chốt ngày mới', m3: 'PA · Information Gap',
+    t4: '10′', l4: 'Gợi tự sửa 2 lỗi chung', s4: 'Chốt câu & hẹn ôn sau 3 buổi', m4: 'Plenum'
+  };
+  save(); render();
+}
+
+// SVG công viên chỉ làm nổi ĐÚNG 1 quỹ đạo mỗi lần (không hiện 2 đường cùng lúc, không lộ nhãn đáp án trước khi đoán)
+function parkSingleTrack(mode) {
+  const inside = mode === 0;
+  const line = inside
+    ? 'M185 148 C132 76 368 62 384 134 S232 204 185 148'
+    : 'M24 198 Q112 198 156 154 T312 116';
+  const start = inside ? [185, 148] : [24, 198];
+  const end = inside ? [185, 148] : [312, 116];
+  return `<svg viewBox="0 0 480 236" role="img" aria-label="${inside ? 'Quỹ đạo chạy vòng khép kín bên trong công viên' : 'Quỹ đạo chạy từ ngoài đi qua cổng vào bên trong công viên'}" style="width:100%;max-width:520px;border-radius:12px;display:block;background:#edf3fc">
+    <rect width="480" height="236" fill="#edf3fc"/>
+    <ellipse cx="276" cy="134" rx="172" ry="82" fill="#dce8f8" stroke="#294e91" stroke-width="4" stroke-dasharray="10 6"/>
+    <!-- Cổng công viên bên trái -->
+    <rect x="98" y="136" width="18" height="34" fill="#edf3fc"/>
+    <circle cx="107" cy="136" r="5" fill="#294e91"/><circle cx="107" cy="170" r="5" fill="#294e91"/>
+    <!-- Cây tối giản -->
+    ${[[166,92],[232,72],[374,98],[402,148],[318,186]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="16" fill="#8dc4ff" opacity=".7"/><circle r="7" fill="#3b6dbb"/></g>`).join('')}
+    <!-- Quỹ đạo duy nhất đang được chọn -->
+    <path d="${line}" stroke="#ffffff" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="${line}" stroke="#f59e0b" stroke-width="5" stroke-dasharray="10 8" fill="none" stroke-linecap="round"/>
+    <circle cx="${start[0]}" cy="${start[1]}" r="8" fill="#294e91" stroke="#ffffff" stroke-width="3"/>
+    <circle cx="${end[0]}" cy="${end[1]}" r="9" fill="#f59e0b" stroke="#ffffff" stroke-width="3"/>
+  </svg>`;
+}
+
+function renderEvidenceBar(l, noteExtra = '') {
+  const ev = l.ev || {};
+  const items = [
+    ['heard', '♫ Đã nghe'],
+    ['recognized', '✓ Đã nhận diện'],
+    ['rehearsed', '▶ Đã diễn tập'],
+    ['classroom', '★ Đã thử trên lớp (Quang tự xác nhận)']
+  ];
+  return `<hr class="divider">
+    <div class="eyebrow">Bằng chứng của buổi này (tách rõ 4 mức)</div>
+    <p style="font-size:var(--text-xs);color:var(--ink-secondary);margin:4px 0 10px">Điểm nhận diện hay lượt nghe không thay thế bằng chứng dạy thử trên lớp. ${noteExtra}</p>
+    <div class="sort-btns">${items.map(([k, lbl]) =>
+      `<button class="btn-sm ${ev[k] ? 'good' : ''}" onclick="pilotEv('${k}')">${ev[k] ? '☑ ' : '☐ '}${lbl}</button>`
+    ).join('')}</div>`;
+}
+
+function renderPilotSession(i, w, d, l) {
+  const cfg = PILOTS[i];
+  const p = l.p || {};
+  let html = `<div class="act-head" style="margin-bottom:8px">
+    <span class="pill">${cfg.badge} · Buổi ${pad(i + 1)} / ${TOTAL_DAYS}</span>
+    <button class="btn-soft btn-sm" onclick="openSleep(${Math.floor(i / 7)})">♫ Nghe audio Tuần ${Math.floor(i / 7) + 1}</button>
+  </div>
+  <p style="font-size:var(--text-xs);color:var(--ink-secondary);margin:0 0 12px">${cfg.sourceNote}</p>`;
+
+  if (cfg.kind === 'pilot-diagnose') {
+    // BUỔI 1: 1 tình huống -> 1 câu hỏi A/B/C -> hình 1 quỹ đạo -> phân loại 3 nhóm -> lưu phiếu Tuần 1
+    const pickedOpt = cfg.options.find(o => o.key === p.choice);
+    html += `<div class="callout" style="margin-top:4px"><strong>Tình huống:</strong> ${cfg.situation}</div>
+      <h2>${cfg.prompt}</h2>
+      <p style="font-size:var(--text-xs);color:var(--ink-secondary)">Chạm chọn 1 hướng xử lý (không hiện màu hay nhãn đáp án trước khi chọn):</p>
+      ${cfg.options.map(o => {
+        const cls = p.choice === o.key ? (o.quality === 'good' ? 'good' : 'bad') : '';
+        return `<button class="choice-btn ${cls}" onclick="pilotSet('choice','${o.key}')"><strong>${o.key}.</strong>&nbsp;<span>${o.text}</span></button>`;
+      }).join('')}
+      ${pickedOpt ? `<div class="callout ${pickedOpt.quality === 'good' ? 'callout--good' : 'callout--warn'}" role="status">
+        <strong>Phân tích lựa chọn ${pickedOpt.key}:</strong> ${pickedOpt.feedback}<br>
+        <strong>Bước tiếp:</strong> ${pickedOpt.next}
+      </div>
+      <div class="callout callout--merk"><strong>Mẫu suy luận sau khi thử:</strong> ${cfg.reasoning}</div>` : ''}
+
+      <hr class="divider">
+      <h3>Đối chiếu 2 quỹ đạo (mỗi lần chỉ nổi 1 đường — tắt nhãn đáp án)</h3>
+      <div class="scene-toggle" style="margin-bottom:10px">
+        <button class="${path === 0 ? 'on' : ''}" onclick="path=0;render()">Cảnh 1 (Trong vùng)</button>
+        <button class="${path === 1 ? 'on' : ''}" onclick="path=1;render()">Cảnh 2 (Qua cổng vào)</button>
+      </div>
+      ${parkSingleTrack(path)}
+      <p style="font-size:var(--text-xs);color:var(--ink-secondary);margin-top:8px">${cfg.limitNote}</p>
+
+      <hr class="divider">
+      <h3>${cfg.classifyTitle}</h3>
+      ${cfg.classifyItems.map(([txt, ans], idx) => {
+        const pk = p.cls?.[idx];
+        return `<div class="sort-row"><div><strong>${idx + 1}.</strong> ${esc(txt)}</div><div class="sort-btns">` +
+          cfg.classifyGroups.map((g, gi) => {
+            let cls = 'btn-sm';
+            if (p.clsChecked && pk === gi) cls += pk === ans ? ' good' : ' bad';
+            else if (pk === gi) cls += ' on';
+            return `<button class="${cls}" onclick="pilotClassify(${idx},${gi})">${g}</button>`;
+          }).join('') + `</div></div>`;
+      }).join('')}
+      <div class="actions">${btn('Kiểm tra phân loại', 'pilotCheckClassify()', 'btn-soft')}</div>
+      ${p.clsChecked ? `<div class="callout callout--merk" role="status">${cfg.classifyFeedback}</div>` : ''}
+
+      <hr class="divider">
+      <h3>Đầu ra lưu vào Phiếu Tuần 1 (Buổi 5 sẽ dùng lại)</h3>
+      <p style="font-size:var(--text-sm);color:var(--ink-secondary)">${cfg.outputPrompt}</p>
+      <div><strong>1. Câu hỏi làm rõ ý định:</strong></div>
+      ${cfg.intentQs.map((q, qi) => `<button class="choice-btn ${p.intentQ === qi ? 'good' : ''}" onclick="pilotSet('intentQ',${qi})">${p.intentQ === qi ? '✓ ' : ''}${q}</button>`).join('')}
+      <div style="margin-top:10px"><strong>2. Câu hỏi kiểm tra hình thức:</strong></div>
+      ${cfg.formQs.map((q, qi) => `<button class="choice-btn ${p.formQ === qi ? 'good' : ''}" onclick="pilotSet('formQ',${qi})">${p.formQ === qi ? '✓ ' : ''}${q}</button>`).join('')}
+      ${renderEvidenceBar(l)}`;
+  } else if (cfg.kind === 'pilot-rehearse') {
+    // BUỔI 5: Diễn tập 2 lượt (nối phiếu Buổi 1)
+    const d1 = db.logs[0]?.p || {};
+    const d1Intent = d1.intentQ != null ? PILOTS[0].intentQs[d1.intentQ] : null;
+    const cmpPick = cfg.compareOpts.find(o => o.key === p.cmp);
+    const r1Pick = cfg.round1.opts.find(o => o.key === p.r1);
+    const r2Pick = cfg.round2.opts.find(o => o.key === p.r2);
+    const trPick = cfg.transfer.opts.find(o => o.key === p.tr);
+
+    html += `${d1Intent ? `<div class="callout callout--merk"><strong>Phiếu từ Buổi 1 đã lưu:</strong> “${esc(d1Intent)}”</div>` : ''}
+      <h2>${cfg.compareTitle}</h2>
+      <p>${cfg.comparePrompt}</p>
+      ${cfg.compareOpts.map(o => `<button class="choice-btn ${p.cmp === o.key ? (o.quality === 'good' ? 'good' : 'bad') : ''}" onclick="pilotSet('cmp','${o.key}')"><strong>${o.key}.</strong>&nbsp;<span>${o.text}</span></button>`).join('')}
+      ${cmpPick ? `<div class="callout ${cmpPick.quality === 'good' ? 'callout--good' : 'callout--warn'}">${cmpPick.feedback}</div>` : ''}
+
+      <hr class="divider">
+      <h3>${cfg.round1.title}</h3>
+      <div class="callout">${cfg.round1.studentReply}</div>
+      <p>${cfg.round1.prompt}</p>
+      ${cfg.round1.opts.map(o => `<button class="choice-btn ${p.r1 === o.key ? (o.quality === 'good' ? 'good' : 'bad') : ''}" onclick="pilotSet('r1','${o.key}')"><strong>${o.key}.</strong>&nbsp;<span>${o.text}</span></button>`).join('')}
+      ${r1Pick ? `<div class="callout ${r1Pick.quality === 'good' ? 'callout--good' : 'callout--warn'}">${r1Pick.feedback}</div>` : ''}
+
+      <hr class="divider">
+      <h3>${cfg.round2.title}</h3>
+      <div class="callout">${cfg.round2.studentReply}</div>
+      <p>${cfg.round2.prompt}</p>
+      ${cfg.round2.opts.map(o => `<button class="choice-btn ${p.r2 === o.key ? (o.quality === 'good' ? 'good' : 'bad') : ''}" onclick="pilotSet('r2','${o.key}')"><strong>${o.key}.</strong>&nbsp;<span>${o.text}</span></button>`).join('')}
+      ${r2Pick ? `<div class="callout ${r2Pick.quality === 'good' ? 'callout--good' : 'callout--warn'}">${r2Pick.feedback}</div>` : ''}
+
+      <hr class="divider">
+      <h3>${cfg.transfer.title}</h3>
+      <p>${cfg.transfer.prompt}</p>
+      ${cfg.transfer.opts.map(o => `<button class="choice-btn ${p.tr === o.key ? (o.quality === 'good' ? 'good' : 'bad') : ''}" onclick="pilotSet('tr','${o.key}')"><strong>${o.key}.</strong>&nbsp;<span>${o.text}</span></button>`).join('')}
+      ${trPick ? `<div class="callout ${trPick.quality === 'good' ? 'callout--good' : 'callout--warn'}">${trPick.feedback}</div>` : ''}
+      ${renderEvidenceBar(l, 'Hoàn thành 2 lượt giả lập = Đã diễn tập (chưa phải đã thử trên lớp).')}`;
+  } else if (cfg.kind === 'pilot-phonetik') {
+    // BUỔI 112: Thiết kế hoạt động khởi động ngữ âm 5 phút (Laute(r) bitte!)
+    const targetObj = cfg.targets.find(t => t.id === p.target) || cfg.targets[0];
+    const fixPick = cfg.fixOpts.find(o => o.key === p.fix);
+    let slotRight = 0;
+
+    html += `<h2>Thiết kế hoạt động ngữ âm 5 phút (Laute(r) bitte!)</h2>
+      <p style="color:var(--ink-secondary)">Bước 1 · Chọn 1 mục tiêu ngữ âm cụ thể cho lớp học viên Việt Nam:</p>
+      ${cfg.targets.map(t => `<button class="choice-btn ${(p.target || 'vokal') === t.id ? 'good' : ''}" onclick="pilotSet('target','${t.id}')"><strong>${t.label}</strong></button>`).join('')}
+      <div class="callout callout--merk"><strong>Tín hiệu vận động gợi ý:</strong> ${targetObj.cue}</div>
+
+      <hr class="divider">
+      <h3>Bước 2 · Ghép đúng thao tác cho từng phút (5 phút trọn vẹn)</h3>
+      ${cfg.slots.map((sl, si) => {
+        // Sắp xếp ổn định nhưng không luôn đặt đáp án đúng ở đầu
+        const opts = si % 2 === 0 ? [sl.distractors[0], sl.correct, sl.distractors[1]] : [sl.correct, sl.distractors[0], sl.distractors[1]];
+        const chosen = p.slots?.[si];
+        if (chosen === sl.correct) slotRight++;
+        return `<div class="sort-row"><strong>${sl.min}</strong><div class="sort-btns" style="flex-direction:column;align-items:stretch">` +
+          opts.map(txt => {
+            let cls = 'choice-btn';
+            if (p.slotsChecked && chosen === txt) cls += txt === sl.correct ? ' good' : ' bad';
+            else if (chosen === txt) cls += ' on';
+            return `<button class="${cls}" style="margin:3px 0;padding:10px 12px;font-size:var(--text-sm)" onclick="pilotPhonetikPick(${si},'${txt.replace(/'/g, "\\'")}')">${txt}</button>`;
+          }).join('') + `</div></div>`;
+      }).join('')}
+      <div class="actions">${btn('Kiểm tra chuỗi 5 phút', 'pilotCheckPhonetik()', 'btn-primary')}</div>
+      ${p.slotsChecked ? `<div class="callout ${slotRight === 5 ? 'callout--good' : 'callout--warn'}" role="status"><strong>Khớp ${slotRight}/5 phút.</strong> Chuỗi chuẩn: Nghe không nhìn chữ → Chọn tín hiệu nghe → Đối chiếu &amp; đồng thanh → Nói trong cụm → Kiểm tra cặp mới.</div>` : ''}
+
+      <hr class="divider">
+      <h3>Bước 3 · Dấu hiệu sửa lỗi đúng nguyên tắc</h3>
+      <p>${cfg.fixPrompt}</p>
+      ${cfg.fixOpts.map(o => `<button class="choice-btn ${p.fix === o.key ? (o.quality === 'good' ? 'good' : 'bad') : ''}" onclick="pilotSet('fix','${o.key}')"><strong>${o.key}.</strong>&nbsp;<span>${o.text}</span></button>`).join('')}
+      ${fixPick ? `<div class="callout ${fixPick.quality === 'good' ? 'callout--good' : 'callout--warn'}">${fixPick.feedback}</div>` : ''}
+      <p style="font-size:var(--text-xs);color:var(--ink-secondary);margin-top:10px">${cfg.audioFallbackNote}</p>
+      ${renderEvidenceBar(l)}`;
+  } else if (cfg.kind === 'pilot-capstone') {
+    // BUỔI 126: Rà soát hồ sơ & xử lý biến cố 60 phút
+    const L = db.lehr || {};
+    const hasPlan = Boolean(L.topic || L.goal || L.s3);
+    const cutPick = cfg.cutOpts.find(o => o.key === p.cut);
+
+    html += `<h2>Rà soát hồ sơ &amp; Biến cố giáo án 60 phút</h2>
+      <div class="callout">
+        <strong>Bản nháp giáo án hiện có của Quang:</strong><br>
+        ${hasPlan
+          ? `<span><strong>${esc(L.topic || 'Chưa đặt tên')}</strong> (${esc(L.level || 'A1–B1')}) — Mục tiêu: ${esc(L.goal || 'Chưa ghi')}</span>`
+          : `<span>Chưa thấy giáo án lưu trong Khung mẫu. Quang có thể nạp nhanh giáo án mẫu (do Mein App biên soạn) để thực hành xử lý biến cố ngay:</span><div class="actions" style="margin-top:8px">${btn('Nạp giáo án mẫu (Termin verschieben)', 'pilotLoadSamplePlan()', 'btn-soft btn-sm')}</div>`}
+      </div>
+
+      <h3>Bước 1 · Xử lý biến cố rút gọn 90′ → 60′</h3>
+      <p>${cfg.constraintPrompt}</p>
+      ${cfg.cutOpts.map(o => `<button class="choice-btn ${p.cut === o.key ? (o.quality === 'good' ? 'good' : 'bad') : ''}" onclick="pilotSet('cut','${o.key}')"><strong>${o.key}.</strong>&nbsp;<span>${o.text}</span></button>`).join('')}
+      ${cutPick ? `<div class="callout ${cutPick.quality === 'good' ? 'callout--good' : 'callout--warn'}">${cutPick.feedback}</div>` : ''}
+
+      <hr class="divider">
+      <h3>Bước 2 · Ba câu hỏi kiểm chứng Alignment</h3>
+      ${cfg.checkQuestions.map((q, qi) => `<button class="choice-btn ${p['cq' + qi] ? 'good' : ''}" onclick="pilotSet('cq${qi}',${!p['cq' + qi]})">${p['cq' + qi] ? '☑ ' : '☐ '}${q}</button>`).join('')}
+
+      <hr class="divider">
+      <h3>Bước 3 · Đánh dấu trạng thái thực tế của 5 sản phẩm hồ sơ</h3>
+      <p style="font-size:var(--text-xs);color:var(--ink-secondary)">Tách rõ sản phẩm nào mới soạn, sản phẩm nào đã thử thật trên lớp, sản phẩm nào còn thiếu:</p>
+      ${cfg.portfolioItems.map(it => {
+        const cur = p.pf?.[it.id] || 'Còn thiếu';
+        return `<div class="sort-row"><div><strong>${it.label}</strong></div><div class="sort-btns">` +
+          cfg.statuses.map(st => `<button class="btn-sm ${cur === st ? 'on' : ''}" onclick="pilotPortfolioStatus('${it.id}','${st}')">${st}</button>`).join('') +
+          `</div></div>`;
+      }).join('')}
+      ${renderEvidenceBar(l, 'Chỉ đánh dấu “Đã thử trên lớp” khi Quang đã dạy thật và quan sát phản ứng học viên.')}`;
+  }
+
+  return `<section class="sheet">${html}
+    <div class="actions">
+      ${btn('← Về Lộ trình', 'page(1)')}
+      ${btn('Đặt lại buổi này', 'resetDay()', 'btn-sm')}
+    </div>
+  </section>`;
+}
+
 function renderNav() {
   const navItems = [
     ['Buổi học', '📖'], ['Lộ trình', '🗺'], ['Khung mẫu', '🧰'], ['Nghe ngủ', '♫'], ['Sổ tay', '✎']
@@ -601,30 +891,57 @@ function render() {
   let body = '';
 
   if (view === 1) {
-    // Lộ trình 18 tuần
-    const renderGroup = (title, desc, slice) => `<h2>${title}</h2><p style="color:var(--ink-secondary)">${desc}</p>` +
-      slice.map(wk => {
-        const j = wk.id;
-        const wkDone = DAYS.filter((_, k) => db.logs[j * 7 + k]?.done).length;
-        return `<details class="list-row" ${wIdx === j ? 'open' : ''}>
-          <summary>Tuần ${j + 1} · ${wk.title} <small style="font-weight:400;color:var(--ink-secondary)">(${wk.dll} · ${wkDone}/7)</small></summary>
-          <p style="color:var(--ink-secondary);margin:8px 0"><strong>Đầu ra:</strong> ${wk.product}</p>
-          ${DAYS.map((dy, k) => {
-            const idx = j * 7 + k;
-            const isDone = db.logs[idx]?.done;
-            return `<button class="day-btn" onclick="openDay(${idx})">${isDone ? '✓ ' : ''}Buổi ${idx + 1} · ${dy[0]}<small>${wk.tasks[k]}</small></button>`;
-          }).join('')}
-        </details>`;
-      }).join('');
+    // Lộ trình tổ chức theo 4 câu hỏi nghề nghiệp (giữ nguyên mã tuần 0..17 & mã buổi 0..125)
+    const groups = [
+      {
+        title: "1. Vì sao học viên trả lời như vậy?",
+        desc: "Phiếu chẩn đoán và cặp ví dụ đối chứng · Tách hiểu sai nghĩa khỏi nhớ sai mẫu.",
+        ids: [0, 1, 2, 3]
+      },
+      {
+        title: "2. Làm sao để người học tự xử lý thông tin?",
+        desc: "Hình có mục tiêu, lịch hai vai, lời nghe có đính chính và động từ lệnh đọc đề.",
+        ids: [4, 5, 6, 7, 9]
+      },
+      {
+        title: "3. Tôi nên can thiệp thế nào?",
+        desc: "Câu sửa lỗi đúng lúc, giảm Redeanteil, Hilfekarte, SOS-Modell và ngữ âm 5 phút.",
+        ids: [8, 12, 13, 14, 15]
+      },
+      {
+        title: "4. Cách dạy này có đáng giữ?",
+        desc: "Giáo án rút gọn theo mục tiêu, biến tấu giáo trình, phiếu chấm và kế hoạch tự quan sát.",
+        ids: [10, 11, 16, 17]
+      }
+    ];
+    const renderWeek = j => {
+      const wk = WEEKS[j];
+      const wkDone = DAYS.filter((_, k) => db.logs[j * 7 + k]?.done).length;
+      return `<details class="list-row" ${wIdx === j ? 'open' : ''}>
+        <summary>Tuần ${j + 1} · ${wk.title} <small style="font-weight:400;color:var(--ink-secondary)">(${wk.dll} · ${wkDone}/7)</small></summary>
+        <p style="color:var(--ink-secondary);margin:8px 0"><strong>Đầu ra:</strong> ${wk.product}</p>
+        ${DAYS.map((dy, k) => {
+          const idx = j * 7 + k;
+          const isDone = db.logs[idx]?.done;
+          const isPilot = Boolean(PILOTS[idx]);
+          return `<button class="day-btn" onclick="openDay(${idx})">${isDone ? '✓ ' : ''}Buổi ${pad(idx + 1)} · ${dy[0]}${isPilot ? ' · ★ Buổi mẫu chiều sâu' : ''}<small>${wk.tasks[k]}</small></button>`;
+        }).join('')}
+      </details>`;
+    };
 
     body = `<section class="sheet">
-      <div class="eyebrow">Lộ trình tự học Methodik · 18 tuần · 126 buổi</div>
-      <h1>Từ tình huống lớp học đến chuẩn Goethe DLL 1–7</h1>
-      <p style="color:var(--ink-secondary)">Mỗi ngày 1 buổi 30 phút gồm Quan sát, Lý thuyết, Hoạt động tương tác + 3 câu trắc nghiệm và Áp dụng. Nghỉ ngày nào học tiếp ngày đó, không cần học bù.</p>
-      <hr class="divider">
-      ${renderGroup('Phần I · Thực chiến tình huống & Deutsch-Lernen (Tuần 1–12)', '12 ca dạy học điển hình A1–B1 giúp rèn chẩn đoán lỗi, tương tác và kiểm định bài học.', WEEKS.slice(0, 12))}
-      <hr class="divider">
-      ${renderGroup('Phần II · Lõi phương pháp chuẩn Goethe DLL 1–7 & Laute(r) bitte! (Tuần 13–18)', 'Quản trị lớp học, phân hóa trình độ, SOS-Modell, ngữ âm Việt–Đức, biến tấu giáo trình, Lehrskizze và chấm điểm.', WEEKS.slice(12))}
+      <div class="eyebrow">Lộ trình Methodik · 4 câu hỏi nghề nghiệp · Giữ nguyên mã buổi 01–126</div>
+      <h1>Học để thay đổi cách dạy trên lớp</h1>
+      <div class="callout callout--merk">
+        <strong>4 buổi mẫu chiều sâu để kiểm thử trước (khác nhau hoàn toàn về kỹ năng):</strong>
+        <div class="actions" style="margin-top:8px">
+          ${btn('Buổi 01 · Chẩn đoán', 'openDay(0)', 'btn-soft btn-sm')}
+          ${btn('Buổi 05 · Diễn tập 2 lượt', 'openDay(4)', 'btn-soft btn-sm')}
+          ${btn('Buổi 112 · Ngữ âm 5′', 'openDay(111)', 'btn-soft btn-sm')}
+          ${btn('Buổi 126 · Rà soát 60′', 'openDay(125)', 'btn-soft btn-sm')}
+        </div>
+      </div>
+      ${groups.map(g => `<hr class="divider"><h2>${g.title}</h2><p style="color:var(--ink-secondary)">${g.desc}</p>${g.ids.map(renderWeek).join('')}`).join('')}
     </section>`;
   } else if (view === 2) {
     // Methoden-Koffer + Lehrskizze Builder + Nguồn tham khảo
@@ -760,8 +1077,11 @@ function render() {
         <div class="text-pre" style="color:var(--ink-secondary);font-size:var(--text-sm);margin-top:6px">${esc(formatNote(+j, x))}</div>
       </article>`).join('') : '<p style="color:var(--ink-secondary)">Ghi chú và điểm trắc nghiệm đầu tiên sẽ hiển thị tại đây sau khi Quang học buổi đầu.</p>'}
     </section>`;
+  } else if (PILOTS[i]) {
+    // 4 buổi mẫu chiều sâu (1, 5, 112, 126): vào thẳng 1 tình huống & 1 quyết định, không banner/tab lồng nhau
+    body = renderPilotSession(i, w, d, l);
   } else {
-    // View 0: Buổi học 30 phút
+    // View 0: Các buổi còn lại trong thư viện 126 buổi
     const old = [i - 1, i - 3, i - 7].filter(j => j >= 0 && db.logs[j]?.work);
     const recallHtml = old.length ? `<details class="list-row"><summary>Ôn cách quãng (1–3–7 buổi) · Thử nhớ trước khi mở</summary>${old.map(j => `<details style="margin:8px 0 8px 12px"><summary>Buổi ${j + 1}: ${WEEKS[Math.floor(j / 7)].tasks[j % 7]}</summary><p class="text-pre">${esc(db.logs[j].work)}</p></details>`).join('')}</details>` : '';
 

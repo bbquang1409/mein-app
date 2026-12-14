@@ -28,12 +28,12 @@ window.METHODIK_REFS = {
 
 window.METHODIK_WEEKS = [
   {
-    id: 0, dll: "DLL 3 · A2 · Chẩn đoán lỗi", title: "Wo hay Wohin?",
+    id: 0, dll: "Chủ đề: Wechselpräpositionen (A2)", title: "Wo hay Wohin?",
     hook: "Cùng một người chạy, cùng một công viên. Vì sao học viên cứ thấy chuyển động là chọn Akkusativ?",
     examples: ["Ich laufe im Park.", "Ich laufe in den Park."],
     theory: "Với giới từ chỉ không gian như in, cần nhìn đường đi so với ranh giới chứ không dựa vào mẹo “có chuyển động là Akkusativ”. Ở câu đầu, toàn bộ việc chạy diễn ra bên trong công viên (Wo → Dativ). Ở câu sau, người chạy vượt qua ranh giới từ ngoài vào trong (Wohin → Akkusativ). Hãy tách bước đọc cảnh khỏi bước chia mạo từ dem/den để biết cần sửa đúng chỗ nào.",
     merksatz: "Chuyển động không quyết định cách — ranh giới không gian (trong vùng vs vượt ranh giới) mới quyết định.",
-    product: "Phiếu phân biệt lỗi hiểu cảnh và lỗi biến cách", ref: "DLL6", img: "./assets/img/w01.jpg",
+    product: "Phiếu phân biệt lỗi hiểu cảnh và lỗi biến cách", ref: "DLL3", img: "./assets/img/w01.jpg",
     scene: ["Trong công viên (Wo)", "Từ ngoài vào (Wohin)", "Ich laufe im Park.", "Ich laufe in den Park.", "Toàn bộ đường chạy nằm gọn trong ranh giới công viên.", "Điểm xuất phát ở ngoài, đường chạy vượt qua cổng vào bên trong."],
     tasks: [
       "Vẽ hai đường chạy và ghi cách học viên có thể hiểu sai từng đường.",
@@ -335,12 +335,12 @@ window.METHODIK_WEEKS = [
     ]
   },
   {
-    id: 17, dll: "DLL 6 & 7 · Lehrskizze & Evaluieren", title: "Giáo án chuẩn Goethe & Chấm điểm",
+    id: 17, dll: "DLL 6 & 7 · Lập kế hoạch & Đánh giá", title: "Giáo án theo mục tiêu & Chấm điểm",
     hook: "Làm sao viết một bản giáo án 90 phút nhìn vào là thấy rõ nhịp lớp, và chấm bài nói/viết công bằng thay vì chấm theo cảm tính?",
-    examples: ["Einstieg → Erarbeitung → Übung → Transfer → Sicherung", "Erfüllung · Kohärenz · Wortschatz · Strukturen · Aussprache"],
-    theory: "DLL 6 chuẩn hóa kế hoạch giờ dạy bằng bảng Lehrskizze 5 pha rõ ràng (Einstieg, Erarbeitung, Übung, Transfer, Sicherung) với đủ cột: Thời gian – Pha – Mục tiêu – Hoạt động GV – Hoạt động HV – Sozialform – Học liệu. Còn DLL 7 (Prüfen, Testen, Evaluieren) phân biệt đánh giá quá trình (formativ — để điều chỉnh việc dạy) với đánh giá tổng kết (summativ — chấm điểm cuối kỳ), và nhấn mạnh chấm Sprechen/Schreiben theo tiêu chí rõ ràng chuẩn Goethe (hoàn thành yêu cầu giao tiếp, mạch lạc, từ vựng, cấu trúc, phát âm) chứ không chỉ trừ điểm lỗi ngữ pháp.",
-    merksatz: "Giáo án tốt cho thấy học viên làm gì ở từng phút; chấm điểm tốt dựa vào tiêu chí minh bạch và cho học viên biết trước.",
-    product: "Một bản Lehrskizze 90 phút chuẩn Goethe + Bảng tiêu chí chấm Sprechen/Schreiben A2–B1", ref: "DLL7", img: "./assets/img/w18.svg",
+    examples: ["Einstieg → Erarbeitung → Übung → Transfer → Sicherung (mẫu tham khảo)", "Erfüllung · Kohärenz · Wortschatz · Strukturen · Aussprache"],
+    theory: "DLL 6 hướng dẫn giáo viên chọn và giải thích trình tự giờ dạy phù hợp với mục tiêu (một mẫu 5 pha phổ biến gồm Einstieg, Erarbeitung, Übung, Transfer, Sicherung — không phải công thức cứng duy nhất cho mọi tiết). Còn DLL 7 phân biệt đánh giá quá trình (formativ) với đánh giá tổng kết (summativ), chấm Sprechen/Schreiben dựa trên tiêu chí minh bạch thay vì cảm tính.",
+    merksatz: "Giáo án tốt cho thấy học viên làm gì ở từng phút để đạt mục tiêu; chấm điểm tốt dựa vào tiêu chí minh bạch công bố trước.",
+    product: "Một bản giáo án có phương án rút gọn 60′ + Phiếu tiêu chí chấm Sprechen/Schreiben", ref: "DLL7", img: "./assets/img/w18.svg",
     scene: ["Giáo án liệt kê nội dung & Chấm cảm tính", "Lehrskizze 5 pha & Chấm theo tiêu chí Goethe", "“Hôm nay dạy trang 42–44 · Bài nói 7 điểm”", "5 pha rõ Sozialform · 4–5 tiêu chí minh bạch", "Không kiểm soát được thời gian và học viên không biết vì sao bị trừ điểm.", "Nhịp lớp cân bằng, bài nói/viết được góp ý đúng trọng tâm để cải thiện ngay."],
     tasks: [
       "Mở một giáo án cũ của Quang và đối chiếu xem nó đã đủ 5 pha chuẩn Goethe chưa (pha nào hay bị thiếu nhất?).",
