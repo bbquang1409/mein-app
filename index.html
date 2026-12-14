@@ -234,6 +234,7 @@
       }
     }
 
+    let hubPulledUid = null;
     function initHubCloud() {
       if (!window.MEIN_CLOUD) return;
       window.MEIN_CLOUD.onState(async st => {
@@ -242,9 +243,13 @@
         if (st.user) {
           b.textContent = `☁ ${st.user.displayName ? st.user.displayName.split(' ').slice(-1)[0] : 'Google'} ✓`;
           m.textContent = `Đã kết nối Google Cloud (${st.user.email}) · Tự đồng bộ 3 thiết bị.`;
-          const remote = await window.MEIN_CLOUD.pull('methodik');
-          if (remote) showDoneCount(remote);
+          if (hubPulledUid !== st.user.uid) {
+            hubPulledUid = st.user.uid;
+            const remote = await window.MEIN_CLOUD.pull('methodik');
+            if (remote) showDoneCount(remote);
+          }
         } else {
+          hubPulledUid = null;
           b.textContent = '☁ Đăng nhập Google';
           m.textContent = st.message || 'Dữ liệu lưu cục bộ · Đăng nhập Google để đồng bộ giữa Desktop, iPad và Handy.';
         }

@@ -134,24 +134,28 @@ async function signOut() {
   } catch {}
 }
 
+const inFlightPulls = {};
 async function pull(namespace) {
   if (!currentUser || !db) return null;
-  try {
-    syncStatus = "syncing";
-    syncMessage = "Đang tải tiến độ từ Google Cloud…";
-    emit();
-    const ref = doc(db, "users", currentUser.uid, "apps", namespace);
-    const snap = await getDoc(ref);
-    syncStatus = "synced";
-    syncMessage = "Đã đồng bộ với Google Cloud";
-    emit();
-    return snap.exists() ? snap.data() : null;
-  } catch (err) {
-    syncStatus = navigator.onLine ? "error" : "offline";
-    syncMessage = navigator.onLine ? "Lỗi đọc Firestore (" + (err?.code || "lỗi") + ")." : "Đang ngoại tuyến · Lưu cục bộ.";
-    emit();
-    return null;
-  }
+  if (inFlightPulls[namespace]) return inFlightPulls[namespace];
+  inFlightPulls[namespace] = (async () => {
+    try {
+      const ref = doc(db, "users", currentUser.uid, "apps", namespace);
+      const snap = await getDoc(ref);
+      syncStatus = "synced";
+      syncMessage = "Đã đồng bộ với Google Cloud";
+      emit();
+      return snap.exists() ? snap.data() : null;
+    } catch (err) {
+      syncStatus = navigator.onLine ? "error" : "offline";
+      syncMessage = navigator.onLine ? "Lỗi đọc Firestore (" + (err?.code || "lỗi") + ")." : "Đang ngoại tuyến · Lưu cục bộ.";
+      emit();
+      return null;
+    } finally {
+      delete inFlightPulls[namespace];
+    }
+  })();
+  return inFlightPulls[namespace];
 }
 
 async function pushNow(namespace, payload) {
