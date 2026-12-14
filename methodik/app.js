@@ -499,14 +499,21 @@ function finishDay() {
   backupNow();
 }
 function entries() {
-  return Object.entries(db.logs).filter(([, l]) => l && (l.work || l.start || l.next || l.read || l.done || l.answers));
+  return Object.entries(db.logs).filter(([, l]) => l && (l.work || l.start || l.next || l.read || l.done || l.answers || l.savedMerk || l.t0 || l.t1 || l.t2));
 }
 function formatNote(j, x) {
   const w = WEEKS[Math.floor(j / 7)], d = DAYS[j % 7];
+  const tags = [
+    x.savedMerk ? `★ Merksatz: ${w.merksatz}` : '',
+    x.t0 ? '✓ Đã nắm chắc ý chính' : '',
+    x.t1 ? '✓ Sẽ thử áp dụng trên lớp / DL' : '',
+    x.t2 ? '♫ Đánh dấu nghe lại audio tối nay' : ''
+  ].filter(Boolean);
   return [
     x.answers ? `Trắc nghiệm lần đầu · ${qScore(j, x)}/3` : '',
     `${d[0]} · ${x.done || 'Đang học'}`,
     w.tasks[j % 7],
+    ...tags,
     ...['start', 'read', 'work', 'next'].map((k, m) => x[k] ? `${['Dự đoán', 'Ghi chú lý thuyết', 'Bài làm', 'Áp dụng'][m]} — ${x[k]}` : '')
   ].filter(Boolean).join('\n\n');
 }
@@ -551,6 +558,23 @@ async function restoreBackup(el) {
 
 function area(k, label) {
   return `<label><strong>${label}</strong><textarea oninput="field('${k}',this.value)" placeholder="Ghi nhanh cách Quang sẽ áp dụng…">${esc(log()[k])}</textarea></label>`;
+}
+
+function toggleCheck(key) {
+  const l = log();
+  l[key] = !l[key];
+  save();
+  render();
+}
+function pickWarmup(v) {
+  const l = log();
+  l.warmup = v;
+  save();
+  render();
+}
+function warmupIndex(i) {
+  const b = i - (i % 7);
+  return b + ((i % 7) + 1) % 7;
 }
 
 function renderNav() {
@@ -769,20 +793,33 @@ function render() {
     let inner = `<div class="eyebrow">Buổi ${pad(i + 1)} / ${TOTAL_DAYS} · ${d[0]}${l.done ? ' · ✓ Đã hoàn thành' : ''}</div>`;
 
     if (s === 0) {
+      const wqIdx = warmupIndex(i), wq = QUIZ[wqIdx], wPos = qPos(wqIdx);
       inner += `<h2>${d[1]}</h2>
-        <p style="color:var(--ink-secondary)"><strong>Nhịp 30 phút hôm nay:</strong> Chuyển qua lại 2 trạng thái đối chiếu phía trên → đọc Lý thuyết Goethe → hoàn thành 1 hoạt động tương tác + 3 câu trắc nghiệm → chốt ý mang lên lớp.</p>
-        ${recallHtml}
-        <details class="list-row"><summary>Ghi dự đoán nhanh trước khi xem lý thuyết (tùy chọn)</summary>${area('start', 'Dự đoán của Quang')}</details>`;
+        <p style="color:var(--ink-secondary)"><strong>Chạm để suy luận (không cần gõ):</strong> Đổi 2 trạng thái phía trên, rồi thử đoán nhanh tình huống khởi động dưới đây trước khi mở Lý thuyết.</p>
+        <div class="q-block" style="border-bottom:0;padding-top:6px">
+          <span class="pill">Khởi động suy luận · Không tính điểm</span>
+          <h3>${wq[0]}</h3>
+          ${[0, 1].map(v => {
+            const cls = l.warmup === v ? (v === wPos ? 'good' : 'bad') : '';
+            return `<button class="choice-btn ${cls}" onclick="pickWarmup(${v})"><strong>${v ? 'B.' : 'A.'}</strong>&nbsp;<span>${wq[v === wPos ? 1 : 2]}</span></button>`;
+          }).join('')}
+          ${l.warmup != null ? `<div class="callout ${l.warmup === wPos ? 'callout--good' : 'callout--warn'}" role="status"><strong>${l.warmup === wPos ? '✓ Đúng hướng suy luận.' : 'Gợi mở cho phần Lý thuyết:'}</strong> ${wq[3]}</div>` : ''}
+        </div>
+        ${recallHtml}`;
     } else if (s === 1) {
       inner += `<h2>${w.title} · Góc nhìn ${d[0]}</h2>
         <div class="callout">${w.examples.map(ex => `<div class="de-line" lang="de">${ex}</div>`).join('')}</div>
         <p>${w.theory}</p>
-        <div class="callout callout--merk"><strong>Merksatz (Chốt nhớ chuẩn Goethe):</strong> ${w.merksatz}</div>
+        <div class="callout callout--merk">
+          <strong>Merksatz (Chốt nhớ chuẩn Goethe):</strong> ${w.merksatz}
+          <div class="actions" style="margin-top:10px">
+            <button class="btn-sm ${l.savedMerk ? 'btn-primary' : 'btn-soft'}" onclick="toggleCheck('savedMerk')">${l.savedMerk ? '★ Đã lưu Merksatz vào Sổ tay' : '☆ Lưu Merksatz vào Sổ tay (1 chạm)'}</button>
+          </div>
+        </div>
         <hr class="divider">
         <h3>Trọng tâm kỹ năng hôm nay (${d[0]})</h3>
         <p>${d[2]}</p>
-        <div class="callout"><a target="_blank" rel="noopener" href="${ref[1]}"><strong>${ref[0]} ↗</strong></a><br><span style="font-size:var(--text-sm);color:var(--ink-secondary)">${ref[2]}</span></div>
-        <details class="list-row"><summary>Ghi chú ý tưởng muốn thử (tùy chọn)</summary>${area('read', 'Ghi chú lý thuyết')}</details>`;
+        <div class="callout"><a target="_blank" rel="noopener" href="${ref[1]}"><strong>${ref[0]} ↗</strong></a><br><span style="font-size:var(--text-sm);color:var(--ink-secondary)">${ref[2]}</span></div>`;
     } else if (s === 2) {
       inner += renderActivity(wIdx) + `<hr class="divider">
         <div class="act-head"><span class="pill">Trắc nghiệm tình huống · 3 câu</span><span class="tabular-nums" style="font-size:var(--text-sm);color:var(--ink-secondary)">Đúng lần đầu: ${qScore(i, l)}/3</span></div>
@@ -800,15 +837,22 @@ function render() {
         }).join('');
     } else {
       const ok = qPassed(i, l);
+      const commits = [
+        ['t0', '✓ Đã nắm chắc ý chính hôm nay'],
+        ['t1', '✓ Sẽ thử áp dụng trên lớp / DL tuần này'],
+        ['t2', '♫ Đánh dấu nghe lại audio chương này tối nay']
+      ];
       inner += `<h2>${ok ? 'Tuyệt vời — đã giải đúng cả 3 câu!' : 'Hoàn tất 3 câu trắc nghiệm để chốt buổi'}</h2>
         <p class="tabular-nums">Điểm lần đầu: <strong>${qScore(i, l)} / 3</strong>${ok ? '' : ' · Quay lại chặng 3 để sửa các câu còn thiếu.'}</p>
         ${!ok ? `<div class="actions">${btn('Quay lại Luyện phản xạ', 'stage(2)', 'btn-primary')}</div>` : ''}
         <div class="callout">
-          <strong>Mini-Mission mang lên lớp / DL (Tùy chọn)</strong>
+          <strong>Gợi ý áp dụng trên lớp / DL (Chỉ cần đọc &amp; ngẫm)</strong>
           <p style="margin:6px 0">${w.tasks[dIdx]}</p>
           <small style="color:var(--ink-secondary)">Tiêu chí tự kiểm: ${d[3]} · ${d[4]}.</small>
         </div>
-        <details class="list-row" ${l.work || l.next ? 'open' : ''}><summary>Ghi bài làm &amp; kế hoạch áp dụng (tùy chọn)</summary>${area('work', 'Bài làm / Ghi chép')}${area('next', 'Một việc sẽ thử trên lớp hoặc DL')}</details>`;
+        <h3>Chốt nhanh bằng 1 chạm (không cần gõ)</h3>
+        <div>${commits.map(([k, label]) => `<button class="choice-btn ${l[k] ? 'good' : ''}" onclick="toggleCheck('${k}')">${l[k] ? '☑ ' : '☐ '}${label}</button>`).join('')}</div>
+        <details class="list-row" ${l.work || l.next ? 'open' : ''}><summary style="font-size:var(--text-sm);color:var(--ink-secondary)">Ghi chú riêng (chỉ dùng nếu đang ngồi máy tính)</summary>${area('work', 'Ghi chú thêm')}</details>`;
     }
 
     const navBtns = `<div class="actions">
