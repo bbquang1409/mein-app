@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mein App · Methodik (Chuẩn Goethe DLL 1–7)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand-link" href="../index.html" title="Về trang chủ Mein App">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M2 4Q7 3 12 7Q17 3 22 4V19Q17 18 12 21Q7 18 2 19ZM12 7V21"/>
+          </svg>
+        </span>
+        <span>Methodik</span>
+      </a>
+
+      <nav class="top-nav" id="topNav" aria-label="Điều hướng chính"></nav>
+
+      <div class="top-tools">
+        <button class="btn-soft btn-sm" id="themeBtn" onclick="toggleTheme()" title="Chế độ nền tối dịu mắt khi nghe buổi tối">☾ Đêm</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="app"></main>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="Điều hướng di động"></nav>
+
+  <script src="./chapters.js"></script>
+  <script src="./data-weeks.js"></script>
+  <script src="./data-practice.js"></script>
+  <script src="./data-audio.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

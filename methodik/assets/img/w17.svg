@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Minh họa chuyển đổi bài tập giáo trình thành nhiệm vụ giao tiếp">
+  <rect width="960" height="540" fill="#EDF3FC"/>
+  <circle cx="245" cy="275" r="190" fill="#DCE8F8" opacity=".6"/>
+  <circle cx="715" cy="265" r="195" fill="#FFFFFF" opacity=".65"/>
+  <!-- Open textbook left -->
+  <rect x="88" y="138" width="166" height="252" rx="14" fill="#FFFFFF" stroke="#C5D7EE" stroke-width="4"/>
+  <rect x="254" y="138" width="166" height="252" rx="14" fill="#FFFFFF" stroke="#C5D7EE" stroke-width="4"/>
+  <rect x="249" y="138" width="10" height="252" fill="#294E91"/>
+  <!-- Rigid grid lines on textbook -->
+  <rect x="116" y="176" width="110" height="16" rx="8" fill="#3B6DBB"/>
+  <rect x="116" y="212" width="110" height="10" rx="5" fill="#C5D7EE"/>
+  <rect x="116" y="236" width="88" height="10" rx="5" fill="#C5D7EE"/>
+  <rect x="116" y="270" width="110" height="10" rx="5" fill="#C5D7EE"/>
+  <rect x="116" y="294" width="96" height="10" rx="5" fill="#C5D7EE"/>
+  <rect x="116" y="328" width="110" height="32" rx="8" fill="#E5EFFB"/>
+  <rect x="282" y="176" width="110" height="44" rx="8" fill="#E5EFFB"/>
+  <rect x="282" y="238" width="110" height="10" rx="5" fill="#C5D7EE"/>
+  <rect x="282" y="262" width="92" height="10" rx="5" fill="#C5D7EE"/>
+  <rect x="282" y="296" width="110" height="64" rx="8" fill="#DCE8F8"/>
+  <!-- Transformation amber ribbon -->
+  <path d="M402 264 C470 264 472 204 548 204" fill="none" stroke="#F59E0B" stroke-width="14" stroke-linecap="round"/>
+  <polygon points="540,184 576,204 540,224" fill="#F59E0B"/>
+  <!-- Dynamic task cards & interacting speech bubbles right -->
+  <rect x="590" y="120" width="232" height="132" rx="22" fill="#294E91"/>
+  <polygon points="622,252 648,252 618,284" fill="#294E91"/>
+  <rect x="624" y="156" width="144" height="14" rx="7" fill="#FFFFFF"/>
+  <rect x="624" y="186" width="104" height="14" rx="7" fill="#8DC4FF"/>
+  <rect x="624" y="216" width="66" height="12" rx="6" fill="#F59E0B"/>
+  <rect x="636" y="296" width="236" height="128" rx="22" fill="#3B6DBB"/>
+  <polygon points="818,424 844,424 848,456" fill="#3B6DBB"/>
+  <rect x="670" y="332" width="154" height="14" rx="7" fill="#FFFFFF"/>
+  <rect x="670" y="362" width="112" height="14" rx="7" fill="#DCE8F8"/>
+  <circle cx="834" cy="394" r="14" fill="#F59E0B"/>
+</svg>

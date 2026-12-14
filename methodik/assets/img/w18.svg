@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Minh họa giáo án 5 pha Lehrskizze và tiêu chí đánh giá Goethe">
+  <rect width="960" height="540" fill="#EDF3FC"/>
+  <!-- Left: 5-phase horizontal Lehrskizze blueprint -->
+  <rect x="64" y="114" width="480" height="312" rx="20" fill="#FFFFFF" stroke="#C5D7EE" stroke-width="4"/>
+  <rect x="92" y="148" width="72" height="244" rx="12" fill="#E5EFFB"/>
+  <rect x="178" y="148" width="72" height="244" rx="12" fill="#DCE8F8"/>
+  <rect x="264" y="148" width="72" height="244" rx="12" fill="#8DC4FF"/>
+  <rect x="350" y="148" width="72" height="244" rx="12" fill="#3B6DBB"/>
+  <rect x="436" y="148" width="80" height="244" rx="12" fill="#294E91"/>
+  <!-- Top timeline step dots -->
+  <circle cx="128" cy="184" r="12" fill="#294E91"/>
+  <circle cx="214" cy="184" r="12" fill="#294E91"/>
+  <circle cx="300" cy="184" r="12" fill="#FFFFFF"/>
+  <circle cx="386" cy="184" r="12" fill="#FFFFFF"/>
+  <circle cx="476" cy="184" r="14" fill="#F59E0B"/>
+  <!-- Connecting arrow -->
+  <path d="M558 270 L612 270" stroke="#3B6DBB" stroke-width="10" stroke-linecap="round"/>
+  <polygon points="604,252 634,270 604,288" fill="#3B6DBB"/>
+  <!-- Right: 4-criteria Goethe assessment rubric card -->
+  <rect x="648" y="114" width="248" height="312" rx="20" fill="#FFFFFF" stroke="#294E91" stroke-width="4"/>
+  <rect x="678" y="164" width="188" height="18" rx="9" fill="#E5EFFB"/>
+  <rect x="678" y="164" width="152" height="18" rx="9" fill="#294E91"/>
+  <rect x="678" y="212" width="188" height="18" rx="9" fill="#E5EFFB"/>
+  <rect x="678" y="212" width="128" height="18" rx="9" fill="#3B6DBB"/>
+  <rect x="678" y="260" width="188" height="18" rx="9" fill="#E5EFFB"/>
+  <rect x="678" y="260" width="166" height="18" rx="9" fill="#3B6DBB"/>
+  <rect x="678" y="308" width="188" height="18" rx="9" fill="#E5EFFB"/>
+  <rect x="678" y="308" width="138" height="18" rx="9" fill="#8DC4FF"/>
+  <!-- Warm amber seal -->
+  <circle cx="842" cy="378" r="32" fill="#F59E0B" stroke="#FFFFFF" stroke-width="6"/>
+  <path d="M828 378 L838 388 L857 367" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mein App · Quang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./methodik/tokens.css">
+  <style>
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .hub-wrap {
+      width: min(1040px, 92%);
+      margin: auto;
+      padding: clamp(28px, 6vh, 64px) 0;
+    }
+    .eyebrow {
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brand-mid);
+    }
+    .hub-head {
+      margin-bottom: var(--space-8);
+    }
+    .hub-head h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      margin: var(--space-2) 0 var(--space-3);
+      color: var(--ink-primary);
+    }
+    .hub-head p {
+      margin: 0;
+      font-size: var(--text-base);
+      color: var(--ink-secondary);
+      max-width: 58ch;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: var(--space-5);
+      align-items: stretch;
+    }
+    .hub-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: var(--radius-lg);
+      padding: clamp(24px, 3vw, 34px);
+      text-decoration: none;
+      transition: transform var(--dur-base) var(--ease-out-expo), box-shadow var(--dur-base) var(--ease-out-expo);
+    }
+    .hub-card--primary {
+      background: var(--grad-hero);
+      color: var(--ink-on-brand);
+      box-shadow: var(--shadow-hero);
+    }
+    .hub-card--primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 36px -8px rgba(29, 76, 147, 0.3);
+    }
+    .hub-card--secondary {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+    .hub-card--secondary:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+    .hub-badge {
+      display: inline-block;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: var(--space-4);
+    }
+    .hub-card--primary .hub-badge {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--ink-on-brand-muted);
+    }
+    .hub-card--secondary .hub-badge {
+      background: var(--az-3);
+      color: var(--brand-deep);
+    }
+    .hub-card h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      line-height: 1.2;
+      margin: 0 0 var(--space-3);
+      letter-spacing: -0.025em;
+    }
+    .hub-card p {
+      margin: 0 0 var(--space-5);
+      font-size: var(--text-base);
+      line-height: 1.6;
+    }
+    .hub-card--primary p {
+      color: var(--ink-on-brand-muted);
+    }
+    .hub-card--secondary p {
+      color: var(--ink-secondary);
+    }
+    .hub-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      font-size: var(--text-xs);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border-on-brand);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hub-card--secondary .hub-meta {
+      border-top-color: var(--border-subtle);
+      color: var(--ink-secondary);
+    }
+    .hub-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: var(--text-sm);
+    }
+    .hub-foot {
+      margin-top: var(--space-6);
+      font-size: var(--text-xs);
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+    @media (max-width: 820px) {
+      .hub-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="hub-wrap">
+    <header class="hub-head">
+      <div class="eyebrow">Quang Bùi · Deutsch &amp; DaF</div>
+      <h1>Mein App</h1>
+      <p>Không gian tự học cá nhân cho phương pháp giảng dạy tiếng Đức (Methodik · DLL) và luyện thi tiếng Đức nâng cao (C1). Hoạt động trên Desktop, iPad và điện thoại.</p>
+    </header>
+
+    <section class="hub-grid" aria-label="Hai nhánh học tập chính">
+      <a class="hub-card hub-card--primary" href="./methodik/index.html">
+        <div>
+          <span class="hub-badge">18 tuần · 126 buổi · Chuẩn Goethe DLL 1–7</span>
+          <h2>Methodik &amp; Didaktik</h2>
+          <p>Chương trình tự học phương pháp dạy tiếng Đức A1–B1 cho học viên Việt Nam: quản trị lớp, SOS-Modell, ngữ âm Laute(r) bitte!, 4 kỹ năng, Lehrskizze, đánh giá và audio song ngữ nghe trước khi ngủ.</p>
+        </div>
+        <div class="hub-meta">
+          <span class="tabular-nums" id="hubProgress">30 phút / ngày · Mix 4 dạng bài</span>
+          <span class="hub-cta">Vào buổi học →</span>
+        </div>
+      </a>
+
+      <a class="hub-card hub-card--secondary" href="./c1/index.html">
+        <div>
+          <span class="hub-badge">Nhánh C1 · Sẵn sàng mở rộng</span>
+          <h2>Deutsch C1</h2>
+          <p>Khu vực tự học tiếng Đức trình độ C1 (Lesen, Hören, Schreiben, Sprechen, Redemittel và Wortschatz học thuật). Sẵn sàng tích hợp học liệu ở giai đoạn tiếp theo.</p>
+        </div>
+        <div class="hub-meta">
+          <span>Cấu trúc độc lập · c1/</span>
+          <span class="hub-cta">Mở khu C1 →</span>
+        </div>
+      </a>
+    </section>
+
+    <footer class="hub-foot">
+      <span>Dữ liệu tiến độ lưu cục bộ trên trình duyệt · Không đồng bộ công khai.</span>
+      <span>Mein App v3.0 · Azure Workspace</span>
+    </footer>
+  </main>
+
+  <script>
+    try {
+      const raw = localStorage.getItem('methodik-quang-v3') || localStorage.getItem('methodik-quang-v2') || localStorage.getItem('methodik-quang-v1');
+      if (raw) {
+        const db = JSON.parse(raw);
+        const done = Object.values(db.logs || {}).filter(x => x && x.done).length;
+        if (done > 0) {
+          document.getElementById('hubProgress').textContent = `Đã hoàn thành ${done} / 126 buổi`;
+        }
+      }
+    } catch {}
+  </script>
+</body>
+</html>

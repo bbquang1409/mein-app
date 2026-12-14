@@ -1,0 +1,8 @@
+# Không đẩy nhật ký học cá nhân, bản sao lưu hoặc môi trường Python lên repo công khai
+*.json
+!package.json
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

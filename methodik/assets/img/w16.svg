@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Minh họa ngữ âm và ngữ điệu tiếng Đức">
+  <rect width="960" height="540" fill="#EDF3FC"/>
+  <circle cx="720" cy="270" r="220" fill="#DCE8F8" opacity=".65"/>
+  <circle cx="210" cy="270" r="145" fill="#FFFFFF" opacity=".75"/>
+  <!-- Stylized speaking profile -->
+  <path d="M135 410 C135 335 170 305 215 305 C258 305 288 335 288 410 Z" fill="#294E91"/>
+  <circle cx="212" cy="232" r="58" fill="#3B6DBB"/>
+  <path d="M266 226 L284 240 L266 250 Z" fill="#3B6DBB"/>
+  <!-- Sound emission arcs -->
+  <path d="M306 210 Q328 240 306 270" fill="none" stroke="#8DC4FF" stroke-width="8" stroke-linecap="round"/>
+  <path d="M332 192 Q364 240 332 288" fill="none" stroke="#3B6DBB" stroke-width="8" stroke-linecap="round"/>
+  <!-- Pitch melody curve (Satzmelodie) -->
+  <path d="M375 285 C430 285 450 210 510 210 C565 210 585 135 645 135 C705 135 735 295 815 295 C848 295 872 248 898 202" fill="none" stroke="#294E91" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="645" cy="135" r="22" fill="#F59E0B" stroke="#FFFFFF" stroke-width="7"/>
+  <circle cx="510" cy="210" r="11" fill="#3B6DBB" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="815" cy="295" r="11" fill="#3B6DBB" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="898" cy="202" r="12" fill="#8DC4FF" stroke="#294E91" stroke-width="4"/>
+  <!-- Long vs short vowel rhythm bars (Vokallänge) -->
+  <rect x="380" y="365" width="96" height="24" rx="12" fill="#3B6DBB"/>
+  <circle cx="512" cy="377" r="13" fill="#8DC4FF"/>
+  <circle cx="554" cy="377" r="13" fill="#8DC4FF"/>
+  <rect x="594" y="357" width="118" height="40" rx="20" fill="#F59E0B"/>
+  <circle cx="748" cy="377" r="13" fill="#294E91"/>
+  <rect x="786" y="365" width="94" height="24" rx="12" fill="#3B6DBB"/>
+</svg>

@@ -1,0 +1,195 @@
+/* Azure Workspace Refined Tokens + Night/Sleep Mode for Mein App */
+:root {
+  --az-1: #f9fbff;
+  --az-2: #edf3fc;
+  --az-3: #e5effb;
+  --az-4: #dce8f8;
+  --az-5: #cfe0f5;
+  --az-6: #dce6f4;
+  --az-7: #c5d7ee;
+  --az-8: #9ebce2;
+  --az-9: #3b6dbb;
+  --az-10: #294e91;
+  --az-11: #4a638a;
+  --az-12: #142b50;
+
+  --bg-canvas: var(--az-2);
+  --bg-topbar: var(--az-1);
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: var(--az-3);
+  --bg-surface-hover: #f3f7fe;
+  --bg-surface-active: var(--az-5);
+
+  --ink-primary: var(--az-12);
+  --ink-secondary: var(--az-11);
+  --ink-subtle: #5c7499;
+  --ink-on-brand: #ffffff;
+  --ink-on-brand-muted: #dbeaff;
+
+  --border-subtle: var(--az-6);
+  --border-control: var(--az-7);
+  --border-strong: var(--az-8);
+  --border-on-brand: rgba(255, 255, 255, 0.24);
+
+  --brand-deep: #294e91;
+  --brand-mid: #3b6dbb;
+  --brand-soft: #5484c5;
+  --brand-highlight: #8dc4ff;
+
+  --grad-hero: linear-gradient(120deg, #294e91 0%, #3b6dbb 64%, #5484c5 100%);
+  --grad-cta: linear-gradient(110deg, #2f5a9e 0%, #4b7cc0 100%);
+  --grad-cta-hover: linear-gradient(110deg, #264c89 0%, #3d6eb3 100%);
+
+  --tab-bar-bg: var(--az-3);
+  --tab-active-bg: var(--brand-deep);
+  --tab-active-ink: #ffffff;
+
+  --status-good-bg: #e3f4ec;
+  --status-good-border: #b7e2ce;
+  --status-good-ink: #175e42;
+
+  --status-warn-bg: #fff2db;
+  --status-warn-border: #f0d096;
+  --status-warn-ink: #7d4d0b;
+
+  --status-bad-bg: #fce8ea;
+  --status-bad-border: #f2bfc5;
+  --status-bad-ink: #9e2b39;
+
+  --status-info-bg: #e6f0fd;
+  --status-info-border: #c2d8f6;
+  --status-info-ink: #244f94;
+
+  --font-display: "Plus Jakarta Sans", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Be Vietnam Pro", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.96875rem;
+  --text-read: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.55rem, 1.3rem + 1vw, 2.05rem);
+
+  --leading-tight: 1.22;
+  --leading-ui: 1.55;
+  --leading-read: 1.7;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(20, 43, 80, 0.05);
+  --shadow-sm: 0 1px 2px rgba(20, 43, 80, 0.04), 0 6px 18px -4px rgba(29, 76, 147, 0.08);
+  --shadow-hero: 0 12px 28px -6px rgba(29, 76, 147, 0.22);
+  --focus-ring: 0 0 0 3px rgba(59, 109, 187, 0.38);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+  --control-height: 40px;
+}
+
+/* Nachtmodus (Sleep-Friendly Deep Navy) */
+[data-theme="night"] {
+  --az-1: #0f1b2d;
+  --az-2: #0b1524;
+  --az-3: #14233a;
+  --az-4: #1a2d4a;
+  --az-5: #233c61;
+  --az-6: #1e314e;
+  --az-7: #2c456b;
+  --az-8: #436699;
+  --az-9: #5b93e6;
+  --az-10: #7eb0f7;
+  --az-11: #9fb7d8;
+  --az-12: #e8f1fc;
+
+  --bg-canvas: #0b1524;
+  --bg-topbar: #0f1b2d;
+  --bg-surface: #122035;
+  --bg-surface-subtle: #162842;
+  --bg-surface-hover: #1b3152;
+  --bg-surface-active: #233c61;
+
+  --ink-primary: #e8f1fc;
+  --ink-secondary: #a7bddb;
+  --ink-subtle: #8fa9cc;
+  --ink-on-brand: #ffffff;
+  --ink-on-brand-muted: #d6e7ff;
+
+  --border-subtle: #1f3352;
+  --border-control: #2d466d;
+  --border-strong: #46699e;
+
+  --brand-deep: #3d74c7;
+  --brand-mid: #5b93e6;
+  --brand-soft: #7eb0f7;
+  --grad-hero: linear-gradient(125deg, #13294b 0%, #1d3f73 65%, #275394 100%);
+  --grad-cta: linear-gradient(110deg, #2b5da8 0%, #3d74c7 100%);
+  --grad-cta-hover: linear-gradient(110deg, #356bc0 0%, #4b84db 100%);
+
+  --status-good-bg: #123328;
+  --status-good-border: #1e5744;
+  --status-good-ink: #8ce4be;
+
+  --status-warn-bg: #362812;
+  --status-warn-border: #66491b;
+  --status-warn-ink: #ffd187;
+
+  --status-bad-bg: #3b1920;
+  --status-bad-border: #6e2a36;
+  --status-bad-ink: #ffadb8;
+
+  --status-info-bg: #152b4a;
+  --status-info-border: #254878;
+  --status-info-ink: #b9d7ff;
+
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+  --shadow-hero: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-ui);
+  color: var(--ink-primary);
+  background: var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.tabular-nums, time { font-variant-numeric: tabular-nums; }
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-mid);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+@media (pointer: coarse) {
+  :root { --control-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
