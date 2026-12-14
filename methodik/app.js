@@ -824,7 +824,7 @@ function render() {
   }
 
   $('app').innerHTML = statusStrip + body + `<p id="statusMsg" style="font-size:var(--text-xs);color:var(--ink-secondary);margin-top:18px"></p>`;
-  save();
+  save(true);
   tick();
 }
 
