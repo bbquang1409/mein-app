@@ -28,7 +28,24 @@
     }
     .hub-head {
       margin-bottom: var(--space-8);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-4);
+      flex-wrap: wrap;
     }
+    .cloud-pill {
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-control);
+      background: var(--bg-surface);
+      color: var(--brand-deep);
+      cursor: pointer;
+    }
+    .cloud-pill:hover { background: var(--az-3); }
     .hub-head h1 {
       font-family: var(--font-display);
       font-size: clamp(2.1rem, 4.5vw, 3.25rem);
@@ -154,9 +171,12 @@
 <body>
   <main class="hub-wrap">
     <header class="hub-head">
-      <div class="eyebrow">Quang Bùi · Deutsch &amp; DaF</div>
-      <h1>Mein App</h1>
-      <p>Không gian tự học cá nhân cho phương pháp giảng dạy tiếng Đức (Methodik · DLL) và luyện thi tiếng Đức nâng cao (C1). Hoạt động trên Desktop, iPad và điện thoại.</p>
+      <div>
+        <div class="eyebrow">Quang Bùi · Deutsch &amp; DaF</div>
+        <h1>Mein App</h1>
+        <p>Không gian tự học cá nhân cho phương pháp giảng dạy tiếng Đức (Methodik · DLL) và luyện thi tiếng Đức nâng cao (C1). Hoạt động trên Desktop, iPad và điện thoại.</p>
+      </div>
+      <button class="cloud-pill" id="hubCloudBtn" onclick="hubToggleCloud()">☁ Đăng nhập Google</button>
     </header>
 
     <section class="hub-grid" aria-label="Hai nhánh học tập chính">
@@ -186,22 +206,52 @@
     </section>
 
     <footer class="hub-foot">
-      <span>Dữ liệu tiến độ lưu cục bộ trên trình duyệt · Không đồng bộ công khai.</span>
+      <span id="hubCloudMsg">Dữ liệu lưu cục bộ · Đăng nhập Google để đồng bộ giữa Desktop, iPad và Handy.</span>
       <span>Mein App v3.0 · Azure Workspace</span>
     </footer>
   </main>
 
+  <script type="module" src="./shared/cloud-sync.js"></script>
   <script>
+    function showDoneCount(db) {
+      const done = Object.values(db?.logs || {}).filter(x => x && x.done).length;
+      if (done > 0) {
+        document.getElementById('hubProgress').textContent = `Đã hoàn thành ${done} / 126 buổi`;
+      }
+    }
     try {
       const raw = localStorage.getItem('methodik-quang-v3') || localStorage.getItem('methodik-quang-v2') || localStorage.getItem('methodik-quang-v1');
-      if (raw) {
-        const db = JSON.parse(raw);
-        const done = Object.values(db.logs || {}).filter(x => x && x.done).length;
-        if (done > 0) {
-          document.getElementById('hubProgress').textContent = `Đã hoàn thành ${done} / 126 buổi`;
-        }
-      }
+      if (raw) showDoneCount(JSON.parse(raw));
     } catch {}
+
+    async function hubToggleCloud() {
+      if (!window.MEIN_CLOUD) return;
+      const st = window.MEIN_CLOUD.getState();
+      if (st.user) {
+        if (confirm(`Đăng xuất khỏi ${st.user.email}?`)) await window.MEIN_CLOUD.signOut();
+      } else {
+        await window.MEIN_CLOUD.signIn();
+      }
+    }
+
+    function initHubCloud() {
+      if (!window.MEIN_CLOUD) return;
+      window.MEIN_CLOUD.onState(async st => {
+        const b = document.getElementById('hubCloudBtn');
+        const m = document.getElementById('hubCloudMsg');
+        if (st.user) {
+          b.textContent = `☁ ${st.user.displayName ? st.user.displayName.split(' ').slice(-1)[0] : 'Google'} ✓`;
+          m.textContent = `Đã kết nối Google Cloud (${st.user.email}) · Tự đồng bộ 3 thiết bị.`;
+          const remote = await window.MEIN_CLOUD.pull('methodik');
+          if (remote) showDoneCount(remote);
+        } else {
+          b.textContent = '☁ Đăng nhập Google';
+          m.textContent = st.message || 'Dữ liệu lưu cục bộ · Đăng nhập Google để đồng bộ giữa Desktop, iPad và Handy.';
+        }
+      });
+    }
+    window.addEventListener('mein-cloud-ready', initHubCloud);
+    if (window.MEIN_CLOUD) initHubCloud();
   </script>
 </body>
 </html>

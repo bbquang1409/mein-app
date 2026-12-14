@@ -14,9 +14,12 @@ const THEME_KEY = 'methodik-theme-v3';
 const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const pad = x => ('0' + x).slice(-2);
 
-let db = { i: 0, logs: {}, lehr: {} };
+let db = { i: 0, logs: {}, lehr: {}, updatedAt: 0 };
 let warn = '', backMsg = '', view = 0, run = 0, path = 0;
 let handle = null, writeChain = Promise.resolve();
+let cloudState = { user: null, status: 'idle', message: '', supported: true };
+let cloudPullDoneForUid = null;
+let isApplyingRemote = false;
 
 // Audio / Sleep state
 let audioWeek = 0, audioRate = 0.88, autoNext = true, sleepMinutes = 0, sleepEndAt = 0;
@@ -29,7 +32,12 @@ try {
   if (saved) {
     const parsed = JSON.parse(saved);
     if (parsed && typeof parsed === 'object') {
-      db = { i: Number.isInteger(parsed.i) && parsed.i >= 0 && parsed.i < TOTAL_DAYS ? parsed.i : 0, logs: parsed.logs || {}, lehr: parsed.lehr || {} };
+      db = {
+        i: Number.isInteger(parsed.i) && parsed.i >= 0 && parsed.i < TOTAL_DAYS ? parsed.i : 0,
+        logs: parsed.logs || {},
+        lehr: parsed.lehr || {},
+        updatedAt: Number(parsed.updatedAt) || 0
+      };
     }
   }
 } catch {
@@ -50,15 +58,112 @@ try {
   if (localStorage.getItem(THEME_KEY) === 'night') applyTheme('night');
 } catch {}
 
-function save() {
+function save(skipCloud = false) {
+  if (!isApplyingRemote) db.updatedAt = Date.now();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   } catch {
     warn = 'Không lưu được vào trình duyệt. Hãy xuất sao lưu JSON.';
   }
+  if (!skipCloud && !isApplyingRemote && window.MEIN_CLOUD?.getState().user) {
+    window.MEIN_CLOUD.pushDebounced('methodik', db);
+  }
   const el = $('statusMsg');
-  if (el) el.textContent = warn || backMsg || 'Đã lưu cục bộ trên trình duyệt · Mở Sổ tay để sao lưu ra tệp.';
+  if (el) {
+    const cloudTxt = cloudState.user ? ` · ${cloudState.message || 'Đã kết nối Google Cloud'}` : '';
+    el.textContent = (warn || backMsg || 'Đã lưu cục bộ trên trình duyệt') + cloudTxt;
+  }
 }
+
+function mergeDayLog(localLog, remoteLog) {
+  if (!localLog) return remoteLog;
+  if (!remoteLog) return localLog;
+  const merged = { ...localLog, ...remoteLog };
+  if (localLog.done && !remoteLog.done) merged.done = localLog.done;
+  for (const k of ['start', 'read', 'work', 'next']) {
+    if ((localLog[k] || '').length > (remoteLog[k] || '').length) merged[k] = localLog[k];
+  }
+  if (localLog.answers && !remoteLog.answers) merged.answers = localLog.answers;
+  if (localLog.act && !remoteLog.act) merged.act = localLog.act;
+  return merged;
+}
+
+function mergeCloudData(remote) {
+  if (!remote || typeof remote !== 'object') return;
+  isApplyingRemote = true;
+  const mergedLogs = { ...(db.logs || {}) };
+  for (const [k, v] of Object.entries(remote.logs || {})) {
+    mergedLogs[k] = mergeDayLog(mergedLogs[k], v);
+  }
+  const remoteNewer = (Number(remote.updatedAt) || 0) >= (Number(db.updatedAt) || 0);
+  db = {
+    i: remoteNewer && Number.isInteger(remote.i) && remote.i >= 0 && remote.i < TOTAL_DAYS ? remote.i : db.i,
+    logs: mergedLogs,
+    lehr: remoteNewer && remote.lehr && Object.keys(remote.lehr).length ? { ...(db.lehr || {}), ...remote.lehr } : { ...(remote.lehr || {}), ...(db.lehr || {}) },
+    updatedAt: Math.max(Number(db.updatedAt) || 0, Number(remote.updatedAt) || 0)
+  };
+  save(true);
+  isApplyingRemote = false;
+  render();
+}
+
+function updateCloudUi() {
+  const b = $('cloudBtn');
+  if (!b) return;
+  if (cloudState.user) {
+    const label = cloudState.user.displayName ? cloudState.user.displayName.split(' ').slice(-1)[0] : 'Google';
+    b.textContent = cloudState.status === 'syncing' ? '☁ Đang đồng bộ…' : `☁ ${label} ✓`;
+    b.title = `${cloudState.user.email} · Bấm để quản lý đồng bộ trong Sổ tay`;
+  } else {
+    b.textContent = '☁ Đồng bộ Google';
+    b.title = 'Đăng nhập Google để đồng bộ tiến độ giữa Desktop, iPad và Handy';
+  }
+  const el = $('statusMsg');
+  if (el && cloudState.user) {
+    el.textContent = (warn || backMsg || 'Đã lưu cục bộ') + ' · ' + (cloudState.message || 'Đã kết nối Google Cloud');
+  }
+}
+
+async function handleCloudBtn() {
+  if (!window.MEIN_CLOUD) {
+    alert('Đang tải mô-đun đồng bộ Google, thử lại sau 1 giây nhé.');
+    return;
+  }
+  if (cloudState.user) {
+    page(4);
+  } else {
+    await window.MEIN_CLOUD.signIn();
+  }
+}
+
+async function syncCloudNow() {
+  if (!window.MEIN_CLOUD || !cloudState.user) return;
+  const remote = await window.MEIN_CLOUD.pull('methodik');
+  if (remote) mergeCloudData(remote);
+  await window.MEIN_CLOUD.pushNow('methodik', db);
+  render();
+}
+
+function bindCloudListener() {
+  if (!window.MEIN_CLOUD) return;
+  window.MEIN_CLOUD.onState(async st => {
+    cloudState = st;
+    updateCloudUi();
+    if (st.user && cloudPullDoneForUid !== st.user.uid) {
+      cloudPullDoneForUid = st.user.uid;
+      const remote = await window.MEIN_CLOUD.pull('methodik');
+      if (remote) {
+        mergeCloudData(remote);
+      } else if (Object.keys(db.logs || {}).length > 0) {
+        await window.MEIN_CLOUD.pushNow('methodik', db);
+      }
+    }
+    if (!st.user) cloudPullDoneForUid = null;
+    if (view === 4) render();
+  });
+}
+window.addEventListener('mein-cloud-ready', bindCloudListener);
+if (window.MEIN_CLOUD) bindCloudListener();
 
 const log = () => (db.logs[db.i] ??= { stage: 0, sec: 1800 });
 const btn = (t, c, k = '') => `<button class="${k}" onclick="${c}">${t}</button>`;
@@ -610,10 +715,14 @@ function render() {
   } else if (view === 4) {
     // Sổ tay & Sao lưu
     const list = entries();
+    const cloudBox = cloudState.user
+      ? `<div class="callout callout--good"><strong>☁ Đang đồng bộ Google Cloud</strong> (${esc(cloudState.user.email)})<br><span style="font-size:var(--text-sm)">${esc(cloudState.message || 'Tiến độ tự động đồng bộ giữa Desktop, iPad và Handy.')}</span><div class="actions" style="margin-top:10px">${btn('Đồng bộ ngay', 'syncCloudNow()', 'btn-soft btn-sm')}${btn('Đăng xuất Google', 'window.MEIN_CLOUD.signOut()', 'btn-sm')}</div></div>`
+      : `<div class="callout"><strong>☁ Đồng bộ đa thiết bị (Desktop · iPad · Handy)</strong><br><span style="font-size:var(--text-sm);color:var(--ink-secondary)">${cloudState.supported ? 'Đăng nhập bằng tài khoản Google của Quang để tự động đồng bộ tiến độ, điểm và bảng Lehrskizze giữa mọi thiết bị.' : 'Đang mở bằng tệp nội bộ (file://). Khi mở qua GitHub Pages, Quang có thể đăng nhập Google để đồng bộ tự động.'}</span><div class="actions" style="margin-top:10px">${btn('Đăng nhập Google để đồng bộ', 'handleCloudBtn()', 'btn-primary btn-sm')}</div></div>`;
     body = `<section class="sheet">
       <div class="eyebrow">Sổ tay cá nhân · Bảo toàn tiến độ</div>
       <h1>Nhật ký &amp; Sao lưu</h1>
-      <p style="color:var(--ink-secondary)">Tiến độ lưu cục bộ trên trình duyệt. Hỗ trợ nhập trực tiếp tệp JSON từ bản v1, v2 hoặc v3. Tuyệt đối không tải tệp sao lưu cá nhân lên repo GitHub công khai.</p>
+      ${cloudBox}
+      <p style="color:var(--ink-secondary)">Dữ liệu cũng luôn được lưu cục bộ trên trình duyệt và hỗ trợ nhập trực tiếp tệp JSON từ bản v1, v2 hoặc v3.</p>
       <div class="actions">
         ${btn('Lưu tự động ra tệp JSON', 'bindBackupFile()', 'btn-soft')}
         ${btn('Xuất Markdown', 'downloadBackup(false)', 'btn-primary')}
