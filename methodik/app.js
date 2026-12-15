@@ -637,9 +637,12 @@ function renderNavBar(active) {
   const cloudLbl = cloudState.user ? `☁ ${cloudState.user.displayName ? cloudState.user.displayName.split(' ').slice(-1)[0] : 'Google'} ✓` : '☁ Đồng bộ';
   return {
     top: `<header class="app-top"><div class="app-top-in">
-      <a class="app-brand" href="../index.html"><img src="../assets/icon-192.png?v=5" alt="" width="28" height="28" style="border-radius:7px"><span>Methodik</span></a>
+      <a class="app-brand" href="../index.html"><img src="../assets/icon-192.png?v=5" alt=""><span>‹ Mein App</span></a>
       <nav class="top-nav-desktop">${items.map(([k, , lbl]) => `<button class="${active === k ? 'on' : ''}" onclick="goTab('${k}')">${lbl}</button>`).join('')}</nav>
-      <button class="top-pill" onclick="handleCloudAction()">${cloudLbl}</button>
+      <div class="top-right-tools">
+        <a class="switch-pill" href="../c1/index.html">⇄ C1</a>
+        <button class="top-pill" onclick="handleCloudAction()">${cloudLbl}</button>
+      </div>
     </div></header>`,
     bottom: `<nav class="bottom-3" aria-label="Điều hướng chính">${items.map(([k, ic, lbl]) => `<button class="${active === k ? 'on' : ''}" onclick="goTab('${k}')"><span>${ic}</span><span>${lbl}</span></button>`).join('')}</nav>`
   };
