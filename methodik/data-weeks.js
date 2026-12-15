@@ -14,7 +14,7 @@ window.METHODIK_REFS = {
   DLL2: ["Goethe · DLL 2 (Wie lernt man Deutsch?)", "https://www.goethe.de/prj/for/de/onl/dll-modular/dll_2.html", "Tìm hiểu cách người học xây dựng Lernersprache, yếu tố đa ngôn ngữ và phân hóa trình độ (Binnendifferenzierung)."],
   DLL3: ["Goethe · DLL 3 (Deutsch als fremde Sprache)", "https://www.goethe.de/prj/for/de/onl/dll-modular/dll_3.html", "Đọc cách tiếp cận ngữ pháp, từ vựng và ngữ âm theo góc nhìn giao tiếp của DaF."],
   DLL4: ["Goethe · DLL 4 (Aufgaben, Übungen, Interaktion)", "https://www.goethe.de/prj/for/de/onl/dll-modular/dll_4.html", "Phân biệt thao tác luyện hình thức (Übung) với nhiệm vụ có người nhận thực sự (Aufgabe)."],
-  DLL5: ["Goethe · DLL 5 (Lehr- und Lernmedien)", "https://www.goethe.de/prj/for/de/onl/dll-modular/dll_5.html", "Cách đánh giá, chọn lọc và biến tấu bài tập trong giáo trình (Netzwerk neu, Miteinander) cho sát lớp mình."],
+  DLL5: ["Goethe · DLL 5 (Lernmaterialien und Medien)", "https://www.goethe.de/prj/for/de/onl/dll-modular/dll_5.html", "Cách đánh giá, chọn lọc và biến tấu bài tập trong giáo trình (Netzwerk neu, Miteinander) cho sát lớp mình."],
   DLL6: ["Goethe · DLL 6 (Unterrichtsplanung, mục 2.2–2.3)", "https://www.goethe.de/resources/files/pdf217/dll6_schnupperkapitel3.pdf", "Xem mục lục bản đọc thử DLL 6. Chọn một câu hỏi lập kế hoạch giờ dạy rồi trả lời cho lớp mình."],
   DLL7: ["Goethe · DLL 7 (Prüfen, Testen, Evaluieren)", "https://www.goethe.de/prj/for/de/onl/dll-modular/dll_7.html", "Tìm hiểu đánh giá quá trình vs tổng kết và nguyên tắc xây dựng tiêu chí chấm chuẩn Goethe."],
   LAUT: ["Goethe-Institut Vietnam · Laute(r) bitte! (Phonetik VN–DE)", "https://www.goethe.de/ins/vn/de/spr/unt/kum/lau.html", "Tài liệu ngữ âm thiết kế riêng cho người học Việt Nam: nguyên âm dài/ngắn, phụ âm cuối, trọng âm và ngữ điệu."],
@@ -28,7 +28,7 @@ window.METHODIK_REFS = {
 
 window.METHODIK_WEEKS = [
   {
-    id: 0, dll: "Chủ đề: Wechselpräpositionen (A2)", title: "Wo hay Wohin?",
+    id: 0, dll: "DLL 3 · Wechselpräpositionen (A2)", title: "Wo hay Wohin?",
     hook: "Cùng một người chạy, cùng một công viên. Vì sao học viên cứ thấy chuyển động là chọn Akkusativ?",
     examples: ["Ich laufe im Park.", "Ich laufe in den Park."],
     theory: "Với giới từ chỉ không gian như in, cần nhìn đường đi so với ranh giới chứ không dựa vào mẹo “có chuyển động là Akkusativ”. Ở câu đầu, toàn bộ việc chạy diễn ra bên trong công viên (Wo → Dativ). Ở câu sau, người chạy vượt qua ranh giới từ ngoài vào trong (Wohin → Akkusativ). Hãy tách bước đọc cảnh khỏi bước chia mạo từ dem/den để biết cần sửa đúng chỗ nào.",
@@ -286,7 +286,7 @@ window.METHODIK_WEEKS = [
     examples: ["Sammeln → Ordnen → Systematisieren", "Semantisierung ohne Übersetzung"],
     theory: "Chuẩn vàng dạy ngữ pháp của Goethe (DLL 3) là dạy quy nạp theo mô hình SOS: (1) Sammeln — gặp cấu trúc trong ngữ cảnh thật (bài đọc/nghe) và gạch chân; (2) Ordnen — học viên tự nhóm các ví dụ vào bảng theo dấu hiệu; (3) Systematisieren — học viên tự phát biểu quy tắc trước khi GV chốt gọn. Với từ vựng mới, ưu tiên Semantisierung không dịch chay sang tiếng Việt: dùng tranh ảnh, cử chỉ (Mimik/Gestik), cặp đối lập (alt ≠ neu), ngữ cảnh câu, hoặc giải thích bằng từ A1 đã biết.",
     merksatz: "Não nhớ lâu nhất quy tắc do chính mình tự phát hiện (SOS) và từ mới gắn với hình ảnh/ngữ cảnh thay vì dịch 1–1.",
-    product: "Phiếu bài tập SOS 3 bước + bộ 6 kỹ thuật giải nghĩa từ không dùng tiếng Việt", ref: "DLL3", img: "./assets/img/w15.jpg",
+    product: "Phiếu bài tập SOS 3 bước + 6 kỹ thuật giải nghĩa từ không dùng tiếng Việt kèm CCQ", ref: "DLL3", img: "./assets/img/w15.jpg",
     scene: ["Dạy diễn dịch (đọc chép trước)", "Dạy quy nạp theo SOS-Modell", "GV ghi bảng công thức → HV làm bài điền", "Sammeln → Ordnen → Tự rút quy tắc → Dùng", "Học viên tiếp nhận thụ động, dễ quên ngay khi đổi ngữ cảnh.", "Học viên tự soi mẫu trong văn bản, tự sắp xếp bảng rồi tự chốt quy tắc cùng bạn."],
     tasks: [
       "Chọn 1 chủ điểm ngữ pháp (ví dụ: Perfekt với haben/sein hoặc Modalverben) và xem lại cách mình thường mở bài.",
@@ -305,21 +305,21 @@ window.METHODIK_WEEKS = [
     theory: "Theo tài liệu Laute(r) bitte! của Goethe-Institut Việt Nam (GS. Ursula Hirschfeld & nhóm tác giả Hà Nội), người học Việt Nam gặp 4 rào cản lớn nhất do tiếng Việt là ngôn ngữ đơn âm tiết, có thanh điệu và không có cụm phụ âm cuối: (1) Độ dài – căng của nguyên âm (Vokallänge: lang/gespannt vs kurz/ungespannt); (2) Phụ âm cuối & cụm phụ âm (-st, -kt, -cht, -pf); (3) Trọng âm từ & nhịp điệu (Wortakzent); (4) Ngữ điệu câu (Satzmelodie: câu hỏi W-Frage đi xuống ↘, câu hỏi Ja/Nein đi lên ↗). Quy tắc vàng: tích hợp 5 phút nghe–phân biệt–bắt chước (Hören vor Sprechen) vào mỗi buổi, không chờ sửa rời rạc.",
     merksatz: "Hören vor Sprechen — tai phải nghe ra sự khác biệt (dài/ngắn, lên/xuống) trước khi yêu cầu miệng phát âm đúng.",
     product: "Bộ 4 bài tập khởi động ngữ âm 5 phút đặc trị lỗi Việt – Đức", ref: "LAUT", img: "./assets/img/w16.svg",
-    scene: ["Độ dài nguyên âm (Minimalpaar)", "Ngữ điệu câu hỏi (Satzmelodie)", "Staat (dài, căng) ≠ Stadt (ngắn, thả)", "Wo wohnst du? (↘) ≠ Wohnst du hier? (↗)", "Kéo dài hơi/tay khi đọc nguyên âm dài, vỗ tay dứt khoát cho nguyên âm ngắn.", "Câu hỏi có từ để hỏi đi xuống tự nhiên; câu hỏi Có/Không mới đi lên ở cuối câu."],
+    scene: ["Độ dài nguyên âm (Minimalpaar)", "Ngữ điệu câu hỏi (Satzmelodie)", "Staat (dài) ≠ Stadt (ngắn) · bieten (căng) ≠ bitten (thả)", "Wo wohnst du? (↘) ≠ Wohnst du hier? (↗)", "Kéo dài hơi/tay khi đọc nguyên âm dài, vỗ tay dứt khoát cho nguyên âm ngắn.", "Câu hỏi có từ để hỏi đi xuống tự nhiên; câu hỏi Có/Không mới đi lên ở cuối câu."],
     tasks: [
       "Ghi 3 lỗi phát âm làm người Đức khó hiểu nhất mà học viên lớp Quang hay mắc (tách lỗi nguyên âm, phụ âm cuối, ngữ điệu).",
       "Lập 4 cặp tối thiểu (Minimalpaare) phân biệt nguyên âm dài/ngắn cho trình độ A1–A2 (ví dụ: Miete/Mitte, Weg/weg, Ofen/offen, Staat/Stadt).",
       "Thiết kế bài tập nghe–phân biệt 2 phút (giơ 1 ngón cho ngắn, 2 ngón cho dài) trước khi cho đọc theo.",
       "Tạo bài luyện cụm phụ âm cuối (-st, -kt, -cht) bằng kỹ thuật nối âm ngược từ cuối lên (Rückwärtsaufbau: -t → -st → kommst).",
       "Dạy thử 3 phút bằng cử chỉ tay (vẽ đường ngữ điệu ↗ / ↘ trong không trung) cho cặp câu W-Frage và Ja/Nein-Frage.",
-      "Viết kịch bản sửa phát âm tích cực không làm học viên ngại (dùng đồng thanh Chor-Sprechen trước khi gọi cá nhân).",
+      "Viết kịch bản sửa phát âm tích cực không làm học viên ngại (dùng đồng thanh Chorsprechen trước khi gọi cá nhân).",
       "Đóng gói 1 bộ khởi động 5 phút đầu giờ theo Laute(r) bitte! và lưu vào giáo án tuần tới."
     ]
   },
   {
     id: 16, dll: "DLL 4 & 5 · Giáo trình & 3 pha kỹ năng", title: "Biến trang sách thành tương tác",
     hook: "Trang sách Netzwerk neu có một bài đọc dài và 6 câu điền từ khô khan. Cầm lên lớp dạy thế nào để không thành giờ chép đáp án?",
-    examples: ["Übung (geschlossen → halboffen → offen) → Aufgabe", "Vor – Während – Nach dem Lesen / Hören"],
+    examples: ["Übung (geschlossen → halboffen → offen) → Aufgabe", "Vor dem Lesen · Während des Lesens · Nach dem Lesen (Hören)"],
     theory: "DLL 4 & DLL 5 dạy giáo viên làm chủ giáo trình thay vì làm “nô lệ của sách”. Hai công cụ cốt lõi: (1) Thang tiến trình Übung (luyện hình thức: đóng → nửa mở → mở) phải dẫn tới một Aufgabe (nhiệm vụ giao tiếp có bối cảnh & người nhận thật); (2) Với mọi bài Lesen hoặc Hören, luôn đi đủ 3 pha: Vor (kích hoạt vốn hiểu biết, đoán từ tiêu đề/tranh — Vorentlastung), Während (giao mục đích đọc/nghe rõ ràng: Global → Selektiv → Detail), và Nach (chuyển hóa sang nói/viết thật). Đừng ngại cắt bài điền thừa hoặc biến bài điền thành hỏi–đáp theo cặp.",
     merksatz: "Giáo trình là kho nguyên liệu, không phải kịch bản cứng — luôn dẫn từ Übung sang Aufgabe và đi đủ 3 pha Vor–Während–Nach.",
     product: "Checklist biến tấu 1 trang sách Netzwerk neu / Miteinander thành chuỗi 3 pha có tương tác", ref: "DLL5", img: "./assets/img/w17.svg",
@@ -343,7 +343,7 @@ window.METHODIK_WEEKS = [
     product: "Một bản giáo án có phương án rút gọn 60′ + Phiếu tiêu chí chấm Sprechen/Schreiben", ref: "DLL7", img: "./assets/img/w18.svg",
     scene: ["Giáo án liệt kê nội dung & Chấm cảm tính", "Lehrskizze 5 pha & Chấm theo tiêu chí Goethe", "“Hôm nay dạy trang 42–44 · Bài nói 7 điểm”", "5 pha rõ Sozialform · 4–5 tiêu chí minh bạch", "Không kiểm soát được thời gian và học viên không biết vì sao bị trừ điểm.", "Nhịp lớp cân bằng, bài nói/viết được góp ý đúng trọng tâm để cải thiện ngay."],
     tasks: [
-      "Mở một giáo án cũ của Quang và đối chiếu xem nó đã đủ 5 pha chuẩn Goethe chưa (pha nào hay bị thiếu nhất?).",
+      "Mở một giáo án cũ của Quang và đối chiếu theo khung tham khảo 5 pha (pha nào hay bị thiếu hoặc bị cắt mất nhất?).",
       "Lập bảng Lehrskizze cho một chủ đề A2/B1 với đủ 6 cột: Phút | Pha | Mục tiêu | GV làm | HV làm | Sozialform.",
       "Kiểm tra nhịp chuyển đổi Sozialformen trong giáo án vừa lập: có bị quá 15 phút liên tục chỉ dùng Plenum không?",
       "Phân biệt 2 bài kiểm tra của lớp: 1 hoạt động đánh giá quá trình (formativ, không lấy điểm) và 1 bài kiểm tra tổng kết (summativ).",
@@ -365,7 +365,7 @@ window.METHODIK_KOFFER = [
     ]
   },
   {
-    id: "sem", tag: "DLL 3 · Wortschatz", title: "7 kỹ thuật Semantisierung (Không dịch chay)",
+    id: "sem", tag: "DLL 3 · Wortschatz", title: "6 kỹ thuật Semantisierung + CCQ (Không dịch chay)",
     lead: "Giải nghĩa từ mới bằng tiếng Đức hoặc trực quan để học viên tạo liên kết trực tiếp.",
     items: [
       ["1. Tranh / Đồ vật thật (Realia)", "Dùng cho danh từ cụ thể, đồ dùng, nghề nghiệp, hành động dễ thấy."],
@@ -390,8 +390,8 @@ window.METHODIK_KOFFER = [
     ]
   },
   {
-    id: "lehr", tag: "DLL 6 · Unterrichtsplanung", title: "Lehrskizze 5 pha chuẩn Goethe",
-    lead: "Mọi tiết dạy 45–90 phút đều bám 5 pha rõ ràng (soạn ngược từ pha 4 Transfer).",
+    id: "lehr", tag: "DLL 6 · Unterrichtsplanung", title: "Lehrskizze 5 pha tham khảo (DLL 6)",
+    lead: "Khung 5 pha phổ biến cho tiết 45–90 phút (tham khảo linh hoạt, luôn soạn ngược từ pha Transfer).",
     items: [
       ["Pha 1 · Einstieg (10–15%)", "Tạo hứng thú, kích hoạt vốn từ sẵn có (Vorwissen), dẫn vào chủ đề bằng tranh/câu hỏi ngắn."],
       ["Pha 2 · Erarbeitung (20–25%)", "Tiếp nhận ngữ cảnh (nghe/đọc) và khám phá từ vựng/ngữ pháp mới (SOS-Modell / Semantisierung)."],

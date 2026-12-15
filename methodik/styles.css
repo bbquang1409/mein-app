@@ -12,6 +12,7 @@
   z-index: 30;
   background: var(--bg);
   border-bottom: 1px solid transparent;
+  padding-top: env(safe-area-inset-top, 0px);
 }
 .app-top-in {
   width: min(760px, 100%);
@@ -126,10 +127,10 @@
 /* Vùng nội dung chính */
 .stage {
   flex: 1;
-  padding: 8px 16px 96px;
+  padding: 8px 16px calc(104px + env(safe-area-inset-bottom, 0px));
 }
 .stage.in-lesson {
-  padding-bottom: 92px;
+  padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
 }
 .stage-inner {
   width: min(680px, 100%);
@@ -343,7 +344,7 @@ details.more-box summary { cursor: pointer; font-weight: 700; padding: 8px 0; co
 input[type="text"], textarea {
   width: 100%;
   font: inherit;
-  font-size: var(--fs-body);
+  font-size: max(16px, var(--fs-body));
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -355,7 +356,7 @@ input[type="text"], textarea {
 .lehr-table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: var(--fs-meta); }
 .lehr-table th { text-align: left; background: var(--subtle); color: var(--brand2); padding: 9px; }
 .lehr-table td { padding: 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
-.lehr-table input { margin: 0; padding: 7px 8px; font-size: var(--fs-meta); }
+.lehr-table input { margin: 0; padding: 7px 8px; font-size: max(16px, var(--fs-meta)); }
 
 /* Audio script */
 .script-seg {

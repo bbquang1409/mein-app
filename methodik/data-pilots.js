@@ -110,14 +110,14 @@ window.METHODIK_PILOTS = {
     sourceNote: "Cơ sở ngữ âm VN–DE: Goethe-Institut Vietnam · Laute(r) bitte!. Cấu trúc 5 phút: mẫu do Mein App biên soạn.",
     targets: [
       { id: "vokal", label: "Nguyên âm dài / ngắn: Staat (dài) vs Stadt (ngắn)", cue: "Giơ 2 ngón (dài, kéo tay) vs 1 ngón (ngắn, vỗ dứt khoát)" },
-      { id: "cluster", label: "Phụ âm cuối -st: kommst / arbeitest / sprichst", cue: "Ghép ngược từ cuối lên: -t → -st → kommst" },
+      { id: "cluster", label: "Cụm phụ âm cuối -st: kommst / arbeitest / sprichst", cue: "Ghép ngược từ cuối lên: -t → -st → kommst" },
       { id: "melodie", label: "Ngữ điệu câu hỏi: Wo wohnst du? (↘) vs Wohnst du hier? (↗)", cue: "Vẽ đường đi xuống / đi lên bằng tay trong không trung" }
     ],
     slots: [
       { min: "Phút 1", correct: "Nghe mẫu không nhìn chữ (Hören vor Sprechen) để tai cảm nhận sự khác biệt", distractors: ["Chép quy tắc phát âm lên bảng trước", "Gọi từng học viên đọc to ngay từ đầu"] },
       { min: "Phút 2", correct: "Chọn từ/tín hiệu vừa nghe (giơ ngón tay hoặc chọn thẻ A/B)", distractors: ["Dịch nghĩa từng từ sang tiếng Việt", "Làm bài tập chia động từ"] },
-      { min: "Phút 3", correct: "Đối chiếu với mẫu kèm cử chỉ tay & cả lớp đọc đồng thanh (Chor-Sprechen)", distractors: ["Gọi riêng học viên yếu đọc trước lớp", "Mở bài đọc dài 200 chữ"] },
-      { min: "Phút 4", correct: "Nói trong cụm ngắn có nghĩa (Partnerarbeit theo cặp)", distractors: ["Đọc rời từng âm tiết không gắn từ", "Chép chính tả 10 câu"] },
+      { min: "Phút 3", correct: "Đối chiếu với mẫu kèm cử chỉ tay & cả lớp đọc đồng thanh (Chorsprechen)", distractors: ["Gọi riêng học viên yếu đọc trước lớp", "Mở bài đọc dài 200 chữ"] },
+      { min: "Phút 4", correct: "Nói trong cụm ngắn có nghĩa (Partnerarbeit)", distractors: ["Đọc rời từng âm tiết không gắn từ", "Chép chính tả 10 câu"] },
       { min: "Phút 5", correct: "Nghe & nói một cặp mới chưa luyện để kiểm tra chuyển giao", distractors: ["Chấm điểm bài đọc mô tả lỗi", "Đọc lại đúng 1 từ cũ thêm 10 lần"] }
     ],
     fixPrompt: "Nếu ở Phút 4 học viên vẫn đọc “Staat” ngắn như “Stadt”, bước sửa nào khớp với nguyên tắc Laute(r) bitte!?",
@@ -138,11 +138,11 @@ window.METHODIK_PILOTS = {
       goal: "Học viên tự gọi điện dời lịch hẹn và chốt được ngày mới với lễ tân.",
       phases: [
         { id: "p1", name: "Einstieg (10′)", desc: "Nhìn lịch có dấu gạch chéo thứ Hai → đoán chủ đề gọi điện.", keepIn60: true },
-        { id: "p2", name: "Erarbeitung (20′)", desc: "Nghe đoạn gọi điện dời lịch, rút ra 3 cụm vereinbaren / verschieben / absagen.", keepIn60: true },
-        { id: "p3a", name: "Übung 1 (15′)", desc: "Điền 8 câu vào chỗ trống trong sách giáo khoa (luyện lặp).", keepIn60: false },
+        { id: "p2", name: "Erarbeitung (15′)", desc: "Nghe đoạn gọi điện dời lịch, rút ra 3 cụm vereinbaren / verschieben / absagen.", keepIn60: true },
+        { id: "p3a", name: "Übung 1 (30′)", desc: "Điền 8 câu vào chỗ trống trong sách giáo khoa và chữa cả lớp ở Plenum (luyện lặp).", keepIn60: false },
         { id: "p3b", name: "Übung 2 (15′)", desc: "Luyện cặp ngắn có Hilfekarte (thẻ khung câu cho nhóm chậm).", keepIn60: true },
-        { id: "p4", name: "Transfer (20′)", desc: "Đóng vai gọi điện có khoảng trống thông tin (lễ tân từ chối ngày đầu, chốt ngày mới).", keepIn60: true },
-        { id: "p5", name: "Sicherung (10′)", desc: "Sửa 2 lỗi chung & hẹn gọi lại sau 3 buổi.", keepIn60: false }
+        { id: "p4", name: "Transfer (15′)", desc: "Đóng vai gọi điện có khoảng trống thông tin (lễ tân từ chối ngày đầu, chốt ngày mới).", keepIn60: true },
+        { id: "p5", name: "Sicherung (5′)", desc: "Tổng kết gọn 2 lỗi chung & hẹn gọi lại sau 3 buổi.", keepIn60: true }
       ]
     },
     constraintPrompt: "Biến cố thực tế: Tiết dạy 90 phút hôm nay bị rút xuống còn 60 phút, và lớp có 2 nhóm chênh tốc độ. Quang CẮT BỚT hoạt động nào trước để giữ vững đầu ra?",

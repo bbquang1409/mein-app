@@ -12,8 +12,17 @@ const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'methodik-quang-v3'; // Giữ nguyên key để tương thích tiến độ cũ & Firestore
 const THEME_KEY = 'methodik-theme-v3';
 const FONT_KEY = 'methodik-font-v4';
-const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const pad = x => String(x).padStart(2, '0');
+function sanitizeLogs(obj) {
+  const out = {};
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+  for (const [k, v] of Object.entries(obj)) {
+    const idx = Number(k);
+    if (Number.isInteger(idx) && idx >= 0 && idx < TOTAL_DAYS && v && typeof v === 'object') out[idx] = v;
+  }
+  return out;
+}
 
 let db = { i: 0, logs: {}, lehr: {}, updatedAt: 0 };
 let tab = 'home';       // home | listen | library | lesson
@@ -29,7 +38,7 @@ let isApplyingRemote = false;
 
 // Audio / Sleep state
 let audioWeek = 0, audioRate = 0.88, autoNext = true, sleepMinutes = 0, sleepEndAt = 0;
-let speakingSeg = -1, isSpeaking = false, mp3Src = '';
+let speakingSeg = -1, isSpeaking = false, mp3Src = '', ttsSeq = 0;
 
 // Load saved progress
 try {
@@ -39,8 +48,8 @@ try {
     if (parsed && typeof parsed === 'object') {
       db = {
         i: Number.isInteger(parsed.i) && parsed.i >= 0 && parsed.i < TOTAL_DAYS ? parsed.i : 0,
-        logs: parsed.logs || {},
-        lehr: parsed.lehr || {},
+        logs: sanitizeLogs(parsed.logs),
+        lehr: parsed.lehr && typeof parsed.lehr === 'object' && !Array.isArray(parsed.lehr) ? parsed.lehr : {},
         updatedAt: Number(parsed.updatedAt) || 0
       };
     }
@@ -54,6 +63,12 @@ function applyTheme(t) {
 }
 function toggleTheme() {
   applyTheme(document.documentElement.dataset.theme === 'night' ? 'day' : 'night');
+  const p = $('mpPlayer');
+  if (tab === 'listen' && p && !p.paused) {
+    const btn = $('themeListenBtn');
+    if (btn) btn.textContent = document.documentElement.dataset.theme === 'night' ? '☀' : '☾';
+    return;
+  }
   render();
 }
 function applyFont(px) {
@@ -134,6 +149,16 @@ function bindCloud() {
       else if (Object.keys(db.logs || {}).length > 0) await window.MEIN_CLOUD.pushNow('methodik', db);
     }
     if (!st.user) cloudPullDoneForUid = null;
+    // Do NOT destroy active MP3 playback or steal focus while typing in Lehrskizze
+    const activeEl = document.activeElement;
+    const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+    const mp = $('mpPlayer');
+    const isPlayingMp3 = mp && !mp.paused;
+    if (isTyping || isPlayingMp3) {
+      const pill = $('cloudPill');
+      if (pill) pill.textContent = st.user ? `☁ ${st.user.displayName ? st.user.displayName.split(' ').slice(-1)[0] : 'Google'} ✓` : '☁ Đồng bộ';
+      return;
+    }
     render();
   });
 }
@@ -291,13 +316,26 @@ function parkSvg(mode) {
 }
 
 // Audio / Sleep Player
+function updateListenChipsInPlace() {
+  document.querySelectorAll('[data-sleep]').forEach(b => b.classList.toggle('on', Number(b.dataset.sleep) === sleepMinutes));
+  document.querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', Number(b.dataset.rate) === audioRate));
+}
 function setSleepTimer(m) {
   sleepMinutes = Number(m);
   sleepEndAt = sleepMinutes > 0 ? Date.now() + sleepMinutes * 60000 : 0;
+  const p = $('mpPlayer');
+  if (tab === 'listen' && p && !p.paused) { updateListenChipsInPlace(); return; }
   render();
 }
-function setAudioRate(r) { audioRate = Number(r); render(); }
+function setAudioRate(r) {
+  audioRate = Number(r);
+  const p = $('mpPlayer');
+  if (p) p.playbackRate = audioRate;
+  if (tab === 'listen' && p && !p.paused) { updateListenChipsInPlace(); return; }
+  render();
+}
 function stopRead() {
+  ttsSeq++;
   isSpeaking = false; speakingSeg = -1;
   window.speechSynthesis?.cancel();
   if ($('soundMsg')) $('soundMsg').textContent = 'Đã dừng phát.';
@@ -305,6 +343,7 @@ function stopRead() {
 }
 function readVoice(w = audioWeek) {
   stopRead();
+  const mySeq = ttsSeq;
   const p = $('mpPlayer'); if (p) p.pause();
   const api = window.speechSynthesis;
   const voices = api?.getVoices() || [];
@@ -324,13 +363,13 @@ function readVoice(w = audioWeek) {
   const segs = TRACKS[w] || [];
   let idx = 0;
   const next = () => {
-    if (!isSpeaking) return;
+    if (!isSpeaking || mySeq !== ttsSeq) return;
     if (idx >= segs.length) {
       speakingSeg = -1;
       if (autoNext && audioWeek + 1 < WEEKS.length && sleepMinutes !== -1) {
         audioWeek++;
         render();
-        setTimeout(() => readVoice(audioWeek), 1200);
+        setTimeout(() => { if (mySeq === ttsSeq) readVoice(audioWeek); }, 1200);
       } else {
         isSpeaking = false;
         render();
@@ -344,8 +383,8 @@ function readVoice(w = audioWeek) {
     u.voice = lang === 'de' ? vDe : vVi;
     u.lang = u.voice.lang;
     u.rate = lang === 'de' ? Math.max(0.75, audioRate - 0.05) : audioRate;
-    u.onend = () => { idx++; setTimeout(next, lang === 'de' ? 900 : 450); };
-    u.onerror = () => { isSpeaking = false; render(); };
+    u.onend = () => { if (mySeq !== ttsSeq) return; idx++; setTimeout(next, lang === 'de' ? 900 : 450); };
+    u.onerror = () => { if (mySeq !== ttsSeq) return; isSpeaking = false; render(); };
     api.speak(u);
   };
   next();
@@ -366,14 +405,17 @@ function playMp3(w = audioWeek) {
 }
 function loadMp3(el) {
   if (!el.files?.[0]) return;
+  if (mp3Src) URL.revokeObjectURL(mp3Src);
   mp3Src = URL.createObjectURL(el.files[0]);
   render();
 }
 setInterval(() => {
   if (sleepEndAt > 0 && Date.now() >= sleepEndAt) {
     sleepEndAt = 0;
+    sleepMinutes = 0;
     stopRead();
     const p = $('mpPlayer'); if (p) p.pause();
+    if (tab === 'listen') render();
   }
 }, 2000);
 window.speechSynthesis?.getVoices();
@@ -394,7 +436,10 @@ function exportLehrMd() {
   downloadText('Lehrskizze.md', md, 'text/markdown');
 }
 function entries() {
-  return Object.entries(db.logs).filter(([, l]) => l && (l.done || l.ev || l.p || l.answers || l.work));
+  return Object.entries(db.logs).filter(([k, l]) => {
+    const idx = Number(k);
+    return Number.isInteger(idx) && idx >= 0 && idx < TOTAL_DAYS && l && (l.done || l.ev || l.p || l.answers || l.work);
+  });
 }
 function exportBackup(isJson) {
   if (isJson) {
@@ -403,17 +448,19 @@ function exportBackup(isJson) {
   }
   const md = '# Sổ tay Methodik · Quang\n\n' + entries().map(([j, x]) => {
     const idx = +j, wk = WEEKS[Math.floor(idx / 7)], dy = DAYS[idx % 7], ev = x.ev || {};
+    if (!wk || !dy) return '';
     const evs = [ev.heard && 'Đã nghe', ev.recognized && 'Đã nhận diện', ev.rehearsed && 'Đã diễn tập', ev.classroom && 'Đã thử trên lớp'].filter(Boolean);
     return `## Buổi ${pad(idx + 1)} · ${wk.title} (${dy[0]})\n- Trạng thái: ${x.done || 'Đang học'}${evs.length ? ' · ' + evs.join(', ') : ''}\n${x.work ? '\n' + x.work : ''}`;
-  }).join('\n\n');
+  }).filter(Boolean).join('\n\n');
   downloadText('Methodik-Quang.md', md, 'text/markdown');
 }
 async function restoreBackup(el) {
+  if (!el.files?.[0]) return;
   try {
     const o = JSON.parse(await el.files[0].text());
-    if (!Number.isInteger(o.i) || o.i < 0 || o.i >= TOTAL_DAYS || !o.logs || typeof o.logs !== 'object') throw Error();
+    if (!Number.isInteger(o.i) || o.i < 0 || o.i >= TOTAL_DAYS || !o.logs || typeof o.logs !== 'object' || Array.isArray(o.logs)) throw Error();
     if (confirm('Thay tiến độ hiện tại bằng bản sao đã chọn?')) {
-      db = { i: o.i, logs: o.logs, lehr: o.lehr || {}, updatedAt: Date.now() };
+      db = { i: o.i, logs: sanitizeLogs(o.logs), lehr: o.lehr && typeof o.lehr === 'object' ? o.lehr : {}, updatedAt: Date.now() };
       save(); render();
     }
   } catch { alert('Tệp JSON không hợp lệ.'); }
@@ -634,17 +681,17 @@ function renderStandardStep(i, w, d, l) {
 
 function renderNavBar(active) {
   const items = [['home', '📖', 'Học'], ['listen', '♫', 'Nghe'], ['library', '☰', 'Thư viện']];
-  const cloudLbl = cloudState.user ? `☁ ${cloudState.user.displayName ? cloudState.user.displayName.split(' ').slice(-1)[0] : 'Google'} ✓` : '☁ Đồng bộ';
+  const cloudLbl = cloudState.user ? `☁ ${esc(cloudState.user.displayName ? cloudState.user.displayName.split(' ').slice(-1)[0] : 'Google')} ✓` : '☁ Đồng bộ';
   return {
     top: `<header class="app-top"><div class="app-top-in">
       <a class="app-brand" href="../index.html"><img src="../assets/icon-192.png?v=5" alt=""><span>‹ Mein App</span></a>
-      <nav class="top-nav-desktop">${items.map(([k, , lbl]) => `<button class="${active === k ? 'on' : ''}" onclick="goTab('${k}')">${lbl}</button>`).join('')}</nav>
+      <nav class="top-nav-desktop">${items.map(([k, , lbl]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} onclick="goTab('${k}')">${lbl}</button>`).join('')}</nav>
       <div class="top-right-tools">
         <a class="switch-pill" href="../c1/index.html">⇄ C1</a>
-        <button class="top-pill" onclick="handleCloudAction()">${cloudLbl}</button>
+        <button id="cloudPill" class="top-pill" onclick="handleCloudAction()">${cloudLbl}</button>
       </div>
     </div></header>`,
-    bottom: `<nav class="bottom-3" aria-label="Điều hướng chính">${items.map(([k, ic, lbl]) => `<button class="${active === k ? 'on' : ''}" onclick="goTab('${k}')"><span>${ic}</span><span>${lbl}</span></button>`).join('')}</nav>`
+    bottom: `<nav class="bottom-3" aria-label="Điều hướng chính">${items.map(([k, ic, lbl]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} onclick="goTab('${k}')"><span>${ic}</span><span>${lbl}</span></button>`).join('')}</nav>`
   };
 }
 
@@ -698,14 +745,14 @@ function render() {
       <div style="display:flex;gap:8px;margin-bottom:14px">
         <button class="cta-main" onclick="${isSpeaking ? 'stopRead();render()' : `readVoice(${audioWeek})`}">${isSpeaking ? '■ Dừng đọc' : '▶ Nghe chương này'}</button>
         <button class="top-pill" style="height:48px" onclick="playMp3(${audioWeek})">♫ MP3</button>
-        <button class="top-pill" style="height:48px" onclick="toggleTheme()">${document.documentElement.dataset.theme === 'night' ? '☀' : '☾'}</button>
+        <button id="themeListenBtn" class="top-pill" style="height:48px" onclick="toggleTheme()">${document.documentElement.dataset.theme === 'night' ? '☀' : '☾'}</button>
       </div>
       <div id="soundMsg" class="muted" role="status" style="margin-bottom:10px">${isSpeaking ? `Đang phát Tuần ${pad(audioWeek + 1)} (${audioRate}×)…` : 'Sẵn sàng. Dùng tệp MP3 (Tao-MP3.cmd) để nghe nền khi khóa màn hình.'}</div>
 
       <div class="kicker">Hẹn giờ tắt &amp; Tốc độ</div>
       <div class="chip-row" style="margin-bottom:14px">
-        ${[[-1, 'Hết chương'], [15, '15 phút'], [30, '30 phút'], [0, 'Không hẹn']].map(([m, lbl]) => `<button class="chip ${sleepMinutes === m ? 'on' : ''}" onclick="setSleepTimer(${m})">${lbl}</button>`).join('')}
-        ${[0.82, 0.88, 0.96].map(r => `<button class="chip ${audioRate === r ? 'on' : ''}" onclick="setAudioRate(${r})">${r}×</button>`).join('')}
+        ${[[-1, 'Hết chương'], [15, '15 phút'], [30, '30 phút'], [0, 'Không hẹn']].map(([m, lbl]) => `<button class="chip ${sleepMinutes === m ? 'on' : ''}" data-sleep="${m}" onclick="setSleepTimer(${m})">${lbl}</button>`).join('')}
+        ${[0.82, 0.88, 0.96].map(r => `<button class="chip ${audioRate === r ? 'on' : ''}" data-rate="${r}" onclick="setAudioRate(${r})">${r}×</button>`).join('')}
       </div>
 
       <audio controls id="mpPlayer" style="width:100%;margin:4px 0 8px" ${mp3Src ? `src="${mp3Src}"` : ''}></audio>
@@ -766,7 +813,7 @@ function render() {
         <div class="quote-box">
           ${cloudState.user
             ? `<strong>☁ Đang đồng bộ Google Cloud</strong><br><span class="muted">${esc(cloudState.user.email)} · ${esc(cloudState.message || 'Đã đồng bộ')}</span><div class="chip-row"><button class="chip on" onclick="syncCloudNow()">Đồng bộ ngay</button><button class="chip" onclick="window.MEIN_CLOUD.signOut()">Đăng xuất</button></div>`
-            : `<strong>☁ Đồng bộ đa thiết bị</strong><br><span class="muted">${cloudState.message || 'Đăng nhập Google để đồng bộ tiến độ giữa Desktop, iPad và iPhone.'}</span><div class="chip-row"><button class="chip on" onclick="handleCloudAction()">Đăng nhập Google</button></div>`}
+            : `<strong>☁ Đồng bộ đa thiết bị</strong><br><span class="muted">${esc(cloudState.message || 'Đăng nhập Google để đồng bộ tiến độ giữa Desktop, iPad và iPhone.')}</span><div class="chip-row"><button class="chip on" onclick="handleCloudAction()">Đăng nhập Google</button></div>`}
         </div>
 
         <div class="subhead">Cỡ chữ đọc &amp; Giao diện</div>

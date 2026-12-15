@@ -19,7 +19,7 @@ window.METHODIK_TRACKS = [
     ["vi", "Tuần 3. Dạy từ theo cụm. Nhiều học viên biết rất rõ danh từ Termin nghĩa là cuộc hẹn, nhưng khi cần gọi điện đổi lịch thì vẫn ấp úng không biết ghép với động từ nào."],
     ["de", "Ich habe einen Termin.   Kann ich den Termin verschieben?"],
     ["vi", "Trong phương pháp DaF hiện đại, từ vựng không sống đơn lẻ mà sống theo cụm hành động, gọi là Kollokationen hay Chunks. Với từ Termin, người nghe cần biết mình phải làm gì trên tờ lịch: đặt mới là vereinbaren, dời sang ngày khác là verschieben, còn hủy hẳn là absagen. Khi luyện trên lớp, hãy giữ nguyên danh từ và chỉ thay động từ, đồng thời yêu cầu người nghe thao tác thật trên lịch để thấy rõ hậu quả của từng lựa chọn."],
-    ["de", "Ich möchte den Termin vereinbaren.   Ich muss den Termin leider absagen."],
+    ["de", "Ich möchte einen Termin vereinbaren.   Ich muss den Termin leider absagen."],
     ["vi", "Câu chốt cho tuần này: đừng dạy danh từ đứng một mình. Hãy dạy cả cụm động từ cộng danh từ gắn với hành động người nghe phải làm."]
   ],
   [
@@ -82,7 +82,7 @@ window.METHODIK_TRACKS = [
     ["vi", "Tuần 12. Kiểm định một bài học theo tinh thần PEP. Sau khi Quang thêm hình ảnh mới vào một bài trên web Deutsch-Lernen, điểm làm bài tăng vọt. Nhưng làm sao biết hình giúp hiểu sâu hay chỉ vô tình làm lộ đáp án?"],
     ["de", "Die Kiste steht im Flur.   Stellen Sie die Kiste bitte in den Flur."],
     ["vi", "Dự án khảo sát thực tế lớp học, gọi là Praxiserkundungsprojekt hay PEP, là trái tim của chương trình Goethe DLL. Nguyên tắc rất trong sáng: chỉ đổi đúng một yếu tố thiết kế, tách rõ lỗi kỹ thuật khỏi dữ liệu học tập, và đo lại bằng một đồ vật mới không có màu gợi ý sau bảy ngày. Một lớp vài học viên cho ta tín hiệu quý để điều chỉnh, chứ chưa vội kết luận tuyệt đối."],
-    ["de", "Das Buch liegt auf dem Regal.   Legen Sie das Buch bitte ins Regal."],
+    ["de", "Das Buch liegt im Regal.   Legen Sie das Buch bitte ins Regal."],
     ["vi", "Câu chốt cho tuần này: chỉ tin vào sự tiến bộ khi học viên tự làm đúng trên ngữ cảnh mới không gợi ý sau một khoảng nghỉ."]
   ],
   [
@@ -96,14 +96,14 @@ window.METHODIK_TRACKS = [
     ["vi", "Tuần 14. Chuẩn Goethe DLL 2: Một lớp, hai tốc độ. Bất kỳ lớp tiếng Đức nào cũng có học viên tiếp thu rất nhanh và học viên cần thêm thời gian. Nếu chạy theo nhóm nhanh thì nhóm chậm bỏ cuộc; nếu chờ nhóm chậm thì nhóm nhanh chán nản."],
     ["de", "Aufgabe A ist die Basis.   Aufgabe B ist eine Extra-Aufgabe."],
     ["vi", "DLL 2 gọi giải pháp là Binnendifferenzierung, tức phân hóa ngay trong cùng một lớp học. Quang không cần soạn hai giáo án riêng. Hãy giữ chung một mục tiêu giao tiếp, nhưng chuẩn bị thêm thẻ trợ giúp Hilfekarte lật úp trên bàn để bạn nào cần thì tự tin lật xem khung câu Redemittel, đồng thời có sẵn một bài đệm ngắn Pufferaufgabe cho nhóm xong sớm. Và luôn nhớ: lỗi do ảnh hưởng tiếng Việt hay tiếng Anh là dấu hiệu bình thường của ngôn ngữ trung gian Lernersprache."],
-    ["de", "Wenn du Hilfe brauchst, schau auf die Hilfekarte.   Wenn du fertig bist, mach Aufgabe Extra."],
+    ["de", "Wenn du Hilfe brauchst, schau auf die Hilfekarte.   Wenn du fertig bist, mach die Extra-Aufgabe."],
     ["vi", "Câu chốt cho tuần này: cùng một đích đến, khác nhau ở giàn giáo hỗ trợ Hilfekarte và bài đệm cho người xong trước."]
   ],
   [
     ["vi", "Tuần 15. Chuẩn Goethe DLL 3: Khám phá quy tắc, không đọc chép. Vì sao giảng ngữ pháp thật kỹ mười lăm phút trên bảng mà học viên vẫn chia sai ngay sau đó? Vì bộ não ít nhớ những quy tắc được đút sẵn."],
     ["de", "Sammeln.   Ordnen.   Systematisieren."],
     ["vi", "Chuẩn vàng dạy ngữ pháp của Viện Goethe là mô hình ba bước SOS. Bước một Sammeln: học viên gặp cấu trúc trong đoạn hội thoại có nghĩa thật và gạch chân. Bước hai Ordnen: tự sắp xếp các câu vừa tìm vào bảng hai cột. Bước ba Systematisieren: tự phát biểu quy tắc qua câu hỏi gợi mở trước khi giáo viên chốt gọn. Tương tự với từ vựng mới, hãy ưu tiên kỹ thuật Semantisierung không dịch chay: dùng tranh, cử chỉ, cặp đối lập hoặc ngữ cảnh A1, rồi kiểm tra hiểu bằng một câu hỏi ngắn."],
-    ["de", "Wenn ich um acht Uhr dreißig komme, bin ich pünktlich oder zu spät?"],
+    ["de", "Der Unterricht beginnt um acht Uhr. Wenn ich um acht Uhr dreißig komme, bin ich pünktlich oder zu spät?"],
     ["vi", "Câu chốt cho tuần này: quy tắc do chính học viên tự khám phá qua mô hình SOS và từ mới hiểu qua ngữ cảnh luôn ở lại lâu nhất."]
   ],
   [
@@ -123,7 +123,7 @@ window.METHODIK_TRACKS = [
   [
     ["vi", "Tuần 18. Chuẩn Goethe DLL 6 và 7: Giáo án Lehrskizze và chấm điểm công bằng. Chặng cuối cùng của hành trình Methodik đưa ta tới hai kỹ năng chuyên nghiệp nhất của người giáo viên chuẩn Goethe."],
     ["de", "Einstieg.   Erarbeitung.   Übung.   Transfer.   Sicherung."],
-    ["vi", "Thứ nhất, bảng giáo án Lehrskizze năm pha tách rõ cột giáo viên làm gì và cột học viên làm gì kèm hình thức Sozialform, giúp Quang nhìn một lượt là thấy ngay nhịp lớp có cân bằng không. Thứ hai, trong đánh giá DLL 7, hãy phân biệt kiểm tra quá trình để hỗ trợ học viên với kiểm tra tổng kết lấy điểm. Khi chấm nói và viết, luôn công bố trước các tiêu chí chuẩn Goethe: hoàn thành yêu cầu giao tiếp, mạch lạc, từ vựng, cấu trúc và phát âm, chứ không chỉ đếm lỗi ngữ pháp."],
+    ["vi", "Thứ nhất, khung giáo án Lehrskizze năm pha tham khảo tách rõ cột giáo viên làm gì và cột học viên làm gì kèm hình thức Sozialform, giúp Quang nhìn một lượt là thấy ngay nhịp lớp có cân bằng không. Thứ hai, trong đánh giá DLL 7, hãy phân biệt kiểm tra quá trình để hỗ trợ học viên với kiểm tra tổng kết lấy điểm. Khi chấm nói và viết, luôn công bố trước các tiêu chí chuẩn Goethe: hoàn thành yêu cầu giao tiếp, mạch lạc, từ vựng, cấu trúc và phát âm, chứ không chỉ đếm lỗi ngữ pháp."],
     ["de", "Erfüllung.   Kohärenz.   Wortschatz.   Strukturen.   Aussprache."],
     ["vi", "Câu chốt cuối khóa: bạn không cần lớp học mười lăm triệu để dạy như giáo viên Goethe — chỉ cần mỗi tháng tự ghi âm mười phút giờ dạy, soi bằng phiếu tự quan sát trong Khung mẫu và điều chỉnh từng bước nhỏ. Chúc Quang ngủ ngon và có những giờ lên lớp thật hứng khởi."]
   ]
