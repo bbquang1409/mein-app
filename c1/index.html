@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,89 +14,16 @@
   <meta name="apple-mobile-web-app-title" content="Mein App">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../methodik/tokens.css">
-  <style>
-    .c1-wrap {
-      width: min(860px, 92%);
-      margin: clamp(28px, 6vh, 64px) auto;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      color: var(--brand-deep);
-      font-weight: 600;
-      font-size: var(--text-sm);
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--az-3);
-      margin-bottom: var(--space-5);
-    }
-    .back-link:hover { background: var(--az-4); }
-    .c1-sheet {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: clamp(24px, 4vw, 40px);
-      box-shadow: var(--shadow-sm);
-    }
-    .c1-sheet h1 {
-      font-family: var(--font-display);
-      font-size: var(--text-2xl);
-      margin: var(--space-2) 0 var(--space-3);
-    }
-    .c1-sheet p {
-      color: var(--ink-secondary);
-      font-size: var(--text-base);
-      max-width: 62ch;
-    }
-    .c1-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: var(--space-3);
-      margin-top: var(--space-6);
-      padding-top: var(--space-5);
-      border-top: 1px solid var(--border-subtle);
-    }
-    .c1-item {
-      padding: var(--space-3) 0;
-    }
-    .c1-item strong {
-      display: block;
-      color: var(--ink-primary);
-      margin-bottom: 4px;
-    }
-    .c1-item span {
-      color: var(--ink-secondary);
-      font-size: var(--text-sm);
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../methodik/tokens.css?v=4">
+  <link rel="stylesheet" href="../methodik/styles.css?v=4">
 </head>
 <body>
-  <main class="c1-wrap">
-    <a class="back-link" href="../index.html">← Về Mein App</a>
-    <section class="c1-sheet">
-      <div style="font-size:var(--text-xs);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-mid);">Nhánh C1 · Đang chuẩn bị</div>
-      <h1>Deutsch C1 — Khu vực tự học</h1>
-      <p>Thư mục <code>c1/</code> đã được tách độc lập trong repo <code>mein-app</code> để phát triển lộ trình tự học C1 mà không ảnh hưởng đến nhánh <strong>Methodik</strong>.</p>
+  <div class="shell" id="root"></div>
 
-      <div class="c1-list">
-        <div class="c1-item">
-          <strong>Lesen &amp; Wortschatz</strong>
-          <span>Đọc báo cáo, phân tích lập luận, Nominalisierung &amp; Nomen-Verb-Verbindungen.</span>
-        </div>
-        <div class="c1-item">
-          <strong>Hören &amp; Podcast</strong>
-          <span>Nghe bài giảng, phỏng vấn chuyên sâu kèm transcript và ghi chú từ khóa.</span>
-        </div>
-        <div class="c1-item">
-          <strong>Schreiben &amp; Sprechen</strong>
-          <span>Redemittel lập luận C1, bài luận biểu đồ và phản biện theo tiêu chí Goethe C1.</span>
-        </div>
-      </div>
-    </section>
-  </main>
+  <script src="./grammatik-data.js?v=4"></script>
+  <script src="./wortschatz-data.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
+  <script type="module" src="../shared/cloud-sync.js?v=20261214"></script>
 </body>
 </html>
