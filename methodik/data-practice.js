@@ -35,7 +35,7 @@ window.METHODIK_QUIZ = [
   // Tuần 5 (28–34)
   ["Cặp hình nào cho biết học viên thực sự đọc quan hệ?","Cùng chiếc khăn và bàn, một cảnh đang đặt, một cảnh đã đặt xong.","Hai phòng khác màu, một ảnh có người và ảnh kia chỉ có đồ đạc khác.","Đổi đồng thời phòng và đồ vật tạo đường tắt. Hãy kiểm tra lại bằng vật mới sau khi học."],
   ["Sau khi tắt chữ, phản ứng nào cho thấy hiểu hình?","Phân biệt cảnh đang đặt và cảnh vật đã nằm trên bàn.","Kể lại phòng bếp có mấy màu.","Chi tiết hình phải phục vụ sự khác biệt mà người học cần nói."],
-  ["Cặp nào thể hiện vật đứng sau khi được đặt?","Ich stelle die Flasche auf den Tisch. Die Flasche steht auf dem Tisch.","Ich lege die Flasche auf den Tisch. Die Flasche liegt auf dem Tisch.","Cặp sau mô tả chai nằm. Cả hai đều có thể đúng nếu ảnh khác nhau."],
+  ["Cặp nào thể hiện vật đứng sau khi được đặt?","Ich stelle die Flasche auf den Tisch. Die Flasche steht auf dem Tisch.","Ich lege die Flasche auf den Tisch. Die Flasche liegt auf dem Tisch.","Đề yêu cầu vật ở tư thế đứng nên dùng cặp stellen / stehen; còn legen / liegen dùng khi đặt vật nằm ngang."],
   ["Khi nào nên mở lời chú thích trong lượt kiểm tra đọc hình?","Sau khi học viên tự dự đoán quan hệ.","Trước khi nhìn thấy vật.","Chú thích trước có thể khiến người học đọc đáp án thay cho quan sát."],
   ["Để biết học viên chú ý gì, câu hỏi nào ít dẫn dắt?","Em dựa vào chi tiết nào để chọn câu đó?","Em có thấy bàn tay đang đặt khăn xuống đúng không?","Câu thứ hai chỉ sẵn dấu hiệu cần nhìn."],
   ["Trên điện thoại, làm sao giữ được quan hệ không gian?","Hiện trọn vật và mặt bàn, cho mở lời sau khi chọn.","Phóng to riêng chiếc khăn, cắt mất mặt bàn.","Mặt bàn là mốc để hiểu giới từ."],
@@ -57,7 +57,7 @@ window.METHODIK_QUIZ = [
   ["Người học chọn 14 giờ thay vì 14 giờ 40. Nên phát lại đoạn nào trước?","nein, erst um zwanzig vor drei","um vierzehn Uhr","Phần sau nein chứa thời gian đã sửa."],
   ["Nghe “Fünfzehn Kartons, Entschuldigung, fünfzig”. Xác nhận thế nào?","Also fünfzig Kartons, richtig?","Also fünfzehn Kartons, richtig?","Người nói đã sửa số lượng từ 15 thành 50."],
   // Tuần 8 (49–55)
-  ["Người học chưa biết giờ đến. Câu nào giúp đồng nghiệp lập kế hoạch?","Ich weiß es noch nicht. Ich rufe Sie in zehn Minuten wieder an.","Ich komme später, weil mein Zug ausgefallen ist.","Cả hai đều có thể đúng. Câu đầu đưa ra thời điểm cập nhật khi thông tin còn thiếu."],
+  ["Người học chưa biết giờ đến. Câu nào giúp đồng nghiệp lập kế hoạch?","Ich weiß es noch nicht. Ich rufe Sie in zehn Minuten wieder an.","Ich komme später, weil mein Zug ausgefallen ist.","Câu thứ hai chỉ nêu lý do mà không giúp đồng nghiệp biết khi nào có thông tin mới. Câu đầu đưa ra mốc cập nhật cụ thể (10 phút nữa gọi lại) để đồng nghiệp chủ động sắp xếp."],
   ["Tiêu chí nào cho thấy trưởng ca có thể sắp xếp người thay?","Biết thời gian đến hoặc thời điểm cập nhật tiếp theo.","Nghe được hai mệnh đề phụ.","Cấu trúc câu không đảm bảo thông tin điều phối đã đủ."],
   ["Khi nghe chưa rõ giờ, chiến lược nào giúp thu hẹp chỗ vướng?","Meinen Sie acht oder achtzehn Uhr?","Ja, alles klar.","Câu thứ nhất nêu hai khả năng và mời người nghe xác nhận."],
   ["Khi nào nên lộ câu hỏi bất ngờ của trưởng ca?","Sau khi học viên tự báo lý do.","Trước khi học viên học thuộc cả hai vai.","Biến cố xuất hiện sau lượt đầu mới tạo nhu cầu ứng biến."],
@@ -153,7 +153,7 @@ window.METHODIK_ACTIVITIES = [
     instruction: "Bấm chọn nhóm đúng cho từng biểu hiện của học viên ở bài Wo / Wohin:",
     groups: ["Lỗi hiểu cảnh (Wo/Wohin)", "Lỗi hình thức (Mạo từ/Cách)"],
     items: [
-      ["Vẽ đường chạy từ ngoài vào nhưng nói “im Park”", 0],
+      ["Đề cho người chạy vòng bên trong công viên, nhưng học viên lại vẽ đường chạy từ ngoài cổng đi vào", 0],
       ["Chỉ đúng chạy bên trong công viên, nói Dativ nhưng viết “in den Park”", 1],
       ["Hễ thấy động từ laufen/gehen là tự động chọn Akkusativ", 0],
       ["Biết là Wohin + Akkusativ nhưng nhầm giống thành “in die Park”", 1]
