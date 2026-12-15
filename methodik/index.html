@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Mein App · Methodik (Chuẩn Goethe DLL 1–7)</title>
+  <title>Mein App · Methodik</title>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
   <link rel="apple-touch-icon" sizes="192x192" href="../assets/icon-192.png">
@@ -14,41 +14,19 @@
   <meta name="apple-mobile-web-app-title" content="Mein App">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./tokens.css">
-  <link rel="stylesheet" href="./styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./tokens.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-in">
-      <a class="brand-link" href="../index.html" title="Về trang chủ Mein App">
-        <span class="brand-logo" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-            <path d="M2 4Q7 3 12 7Q17 3 22 4V19Q17 18 12 21Q7 18 2 19ZM12 7V21"/>
-          </svg>
-        </span>
-        <span>Methodik</span>
-      </a>
-
-      <nav class="top-nav" id="topNav" aria-label="Điều hướng chính"></nav>
-
-      <div class="top-tools">
-        <button class="btn-soft btn-sm" id="cloudBtn" onclick="handleCloudBtn()" title="Đăng nhập Google để đồng bộ tiến độ giữa Desktop, iPad và Handy">☁ Đồng bộ Google</button>
-        <button class="btn-soft btn-sm" id="themeBtn" onclick="toggleTheme()" title="Chế độ nền tối dịu mắt khi nghe buổi tối">☾ Đêm</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="wrap" id="app"></main>
-
-  <nav class="bottom-nav" id="bottomNav" aria-label="Điều hướng di động"></nav>
+  <div class="shell" id="root"></div>
 
   <script src="./chapters.js"></script>
-  <script src="./data-weeks.js?v=20261214c"></script>
-  <script src="./data-practice.js?v=20261214c"></script>
-  <script src="./data-pilots.js?v=20261214c"></script>
-  <script src="./data-audio.js?v=20261214c"></script>
-  <script src="./app.js?v=20261214c"></script>
+  <script src="./data-weeks.js?v=4"></script>
+  <script src="./data-practice.js?v=4"></script>
+  <script src="./data-pilots.js?v=4"></script>
+  <script src="./data-audio.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
   <script type="module" src="../shared/cloud-sync.js?v=20261214"></script>
 </body>
 </html>
