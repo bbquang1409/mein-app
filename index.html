@@ -4,115 +4,189 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Methodik &amp; C1</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=9">
+  <link rel="manifest" href="./manifest.webmanifest?v=10">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=5">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=5">
-  <meta name="theme-color" content="#1b6340">
+  <meta name="theme-color" content="#144a30">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Methodik & C1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./methodik/tokens.css?v=9">
-  <link rel="stylesheet" href="./shared/an-coach.css?v=9">
+  <link rel="stylesheet" href="./methodik/tokens.css?v=10">
+  <link rel="stylesheet" href="./shared/an-coach.css?v=10">
   <style>
-    .hub-shell {
-      height: 100dvh;
+    .app-frame {
+      position: fixed;
+      inset: 0;
       display: flex;
       flex-direction: column;
+      background: var(--bg);
       overflow: hidden;
     }
-    .hub-bar {
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+
+    .app-header {
       flex-shrink: 0;
+      background: var(--grad-hero);
+      color: #ffffff;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 12px;
+      box-shadow: 0 2px 12px rgba(15, 41, 28, 0.16);
+      z-index: 20;
     }
-    .hub-bar-in {
-      width: min(860px, 100%);
+    .app-header-in {
+      width: min(820px, 100%);
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
-    .hub-brand {
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
       font-family: var(--font-display);
       font-weight: 800;
       font-size: 17px;
-      color: var(--ink);
+      letter-spacing: -0.02em;
     }
-    .hub-logo {
+    .brand-badge {
       width: 32px;
       height: 32px;
       border-radius: 9px;
-      background: var(--grad-hero);
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       display: grid;
       place-items: center;
       font-size: 12px;
       font-weight: 800;
-      letter-spacing: -0.02em;
     }
-    .cloud-pill {
+    .cloud-btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      border: 1px solid var(--border);
-      background: var(--subtle);
-      color: var(--brand);
-      font: 700 13px/1 var(--font-sans);
-      padding: 8px 13px;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font: 700 12.5px/1 var(--font-sans);
+      padding: 7px 12px;
       border-radius: 999px;
       cursor: pointer;
-      min-height: 36px;
+      min-height: 34px;
     }
     .cloud-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
-      background: #94a3b8;
+      background: #cbd5e1;
     }
-    .cloud-dot.on { background: #16a34a; }
+    .cloud-dot.on { background: #4ade80; }
 
-    .hub-main {
+    .app-content {
       flex: 1;
       min-height: 0;
-      width: min(860px, 100%);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 14px 16px;
+    }
+    .app-content-in {
+      width: min(820px, 100%);
       margin: 0 auto;
-      padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .an-welcome {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .an-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .an-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid var(--brand2);
+      flex-shrink: 0;
+    }
+    .an-say {
+      min-width: 0;
+      flex: 1;
+    }
+    .an-say strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .an-say span {
+      display: block;
+      font-size: 13px;
+      color: var(--ink2);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+    .an-quick {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .an-qbtn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--brand);
+      font: 700 12.5px/1.1 var(--font-sans);
+      padding: 9px 6px;
+      border-radius: 11px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .an-qbtn.pri {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+    .an-qbtn:active { transform: scale(0.97); }
+
+    .tiles-wrap {
       display: grid;
       grid-template-columns: 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 14px;
+      gap: 12px;
     }
     .app-tile {
-      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border-radius: 22px;
-      padding: 22px;
+      border-radius: 20px;
+      padding: 18px;
       text-decoration: none;
       color: #ffffff;
-      border: 0;
-      overflow: hidden;
-      transition: transform 150ms var(--ease-out-expo);
+      gap: 12px;
+      transition: transform 140ms var(--ease-out-expo);
     }
     .app-tile:active { transform: scale(0.985); }
     .app-tile.methodik {
       background: var(--grad-hero);
-      box-shadow: var(--shadow-hero);
+      box-shadow: 0 10px 24px -10px rgba(19, 74, 48, 0.45);
     }
     .app-tile.c1 {
       background: var(--grad-c1);
-      box-shadow: 0 14px 30px -10px rgba(33, 82, 38, 0.4);
+      box-shadow: 0 10px 24px -10px rgba(33, 82, 38, 0.45);
     }
     .tile-top {
       display: flex;
@@ -121,65 +195,61 @@
       gap: 10px;
     }
     .tile-pill {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.18);
       color: #ecfdf5;
     }
     .tile-arrow {
-      width: 36px;
-      height: 36px;
+      width: 32px;
+      height: 32px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
       display: grid;
       place-items: center;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
-      flex-shrink: 0;
     }
     .app-tile h2 {
       font-family: var(--font-display);
-      font-size: clamp(23px, 5vw, 30px);
-      line-height: 1.15;
-      letter-spacing: -0.025em;
-      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
     }
     .kpi-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
     .kpi {
       background: rgba(255, 255, 255, 0.14);
-      border-radius: 13px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 8px 10px;
     }
     .kpi b {
       display: block;
       font-family: var(--font-display);
-      font-size: 18px;
-      line-height: 1.2;
+      font-size: 16.5px;
       font-variant-numeric: tabular-nums;
     }
     .kpi span {
-      font-size: 12px;
+      font-size: 11.5px;
       color: rgba(255, 255, 255, 0.86);
     }
-    .prog-row { margin-top: 12px; }
     .prog-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: rgba(255, 255, 255, 0.92);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       font-variant-numeric: tabular-nums;
     }
     .prog-bar {
-      height: 7px;
+      height: 6px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.22);
       overflow: hidden;
@@ -192,79 +262,189 @@
       transition: width 260ms var(--ease-out-expo);
     }
 
+    .app-footer {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 20;
+    }
+    .app-footer-in {
+      width: min(820px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .ft-item {
+      border: 0;
+      background: transparent;
+      color: var(--ink2);
+      text-decoration: none;
+      min-height: 46px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font: 600 11.5px/1 var(--font-sans);
+      cursor: pointer;
+      position: relative;
+    }
+    .ft-item.on {
+      background: var(--subtle);
+      color: var(--brand);
+      font-weight: 700;
+    }
+    .ft-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ft-badge {
+      position: absolute;
+      top: 3px;
+      right: calc(50% - 20px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font: 800 10px/16px var(--font-sans);
+      text-align: center;
+      display: none;
+    }
+    .ft-badge.show { display: block; }
+
     @media (min-width: 760px) {
-      .hub-main {
+      body {
+        background: #dce8e0;
+      }
+      .app-frame {
+        inset: 18px auto;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(860px, calc(100vw - 36px));
+        border-radius: 24px;
+        border: 1px solid var(--border);
+        box-shadow: 0 24px 60px -16px rgba(15, 41, 28, 0.22);
+      }
+      .tiles-wrap {
         grid-template-columns: 1fr 1fr;
-        grid-template-rows: 1fr;
-        align-content: center;
-        padding: 36px 24px;
-        gap: 20px;
+        gap: 16px;
       }
       .app-tile {
-        max-height: 440px;
-        align-self: center;
-        padding: 28px;
+        padding: 22px;
+        min-height: 270px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="hub-shell">
-    <header class="hub-bar">
-      <div class="hub-bar-in">
-        <div class="hub-brand">
-          <span class="hub-logo">MC</span>
+  <div class="app-frame">
+    <header class="app-header">
+      <div class="app-header-in">
+        <div class="brand">
+          <span class="brand-badge">MC</span>
           <span>Methodik &amp; C1</span>
         </div>
-        <button class="cloud-pill" id="hubCloudBtn" onclick="hubToggleCloud()">
+        <button class="cloud-btn" id="hubCloudBtn" onclick="hubToggleCloud()">
           <span class="cloud-dot" id="hubCloudDot"></span>
           <span id="hubCloudTxt">Anmelden</span>
         </button>
       </div>
     </header>
 
-    <main class="hub-main">
-      <a class="app-tile methodik" href="./methodik/index.html">
-        <div class="tile-top">
-          <span class="tile-pill">DaF · DLL 1–7</span>
-          <span class="tile-arrow">→</span>
-        </div>
-        <div>
-          <h2>Methodik &amp; Didaktik</h2>
-          <div class="kpi-grid">
-            <div class="kpi"><b id="mDone">0 / 126</b><span>Einheiten fertig</span></div>
-            <div class="kpi"><b id="mAudio">0 / 18</b><span>Audio gehört</span></div>
+    <main class="app-content">
+      <div class="app-content-in">
+        <section class="an-welcome" aria-label="An">
+          <div class="an-row">
+            <img class="an-avatar" id="anHubFace" src="./assets/an/coach-an-happy.jpg" alt="An">
+            <div class="an-say">
+              <strong id="anHubTitle">Hallo Quang! Womit starten wir heute?</strong>
+              <span id="anHubSub">Wähle einen Bereich oder öffne deinen Lernplan.</span>
+            </div>
           </div>
-        </div>
-        <div class="prog-row">
-          <div class="prog-meta"><span id="mNext">Einheit 01</span><span id="mPct">0 %</span></div>
-          <div class="prog-bar"><i id="mBar" style="width:0%"></i></div>
-        </div>
-      </a>
+          <div class="an-quick">
+            <button class="an-qbtn pri" onclick="window.AN_COACH?.open('heute')">Wiederholen</button>
+            <button class="an-qbtn" onclick="window.AN_COACH?.open('fehler')" id="anErrBtn">Fehler (0)</button>
+            <button class="an-qbtn" onclick="window.AN_COACH?.open('suche')">Suche</button>
+          </div>
+        </section>
 
-      <a class="app-tile c1" href="./c1/index.html">
-        <div class="tile-top">
-          <span class="tile-pill">Deutsch C1</span>
-          <span class="tile-arrow">→</span>
-        </div>
-        <div>
-          <h2>Deutsch C1</h2>
-          <div class="kpi-grid">
-            <div class="kpi"><b id="c1Stufen">0 / 90</b><span>Stufen gelöst</span></div>
-            <div class="kpi"><b id="c1Karten">0 / 996</b><span>Karten gelernt</span></div>
-          </div>
-        </div>
-        <div class="prog-row">
-          <div class="prog-meta"><span id="c1Due">18 Themen · 1.015 Aufgaben</span><span id="c1Pct">0 %</span></div>
-          <div class="prog-bar"><i id="c1Bar" style="width:0%"></i></div>
-        </div>
-      </a>
+        <section class="tiles-wrap">
+          <a class="app-tile methodik" href="./methodik/index.html">
+            <div class="tile-top">
+              <span class="tile-pill">DaF · DLL 1–7</span>
+              <span class="tile-arrow">→</span>
+            </div>
+            <div>
+              <h2>Methodik &amp; Didaktik</h2>
+              <div class="kpi-grid">
+                <div class="kpi"><b id="mDone">0 / 126</b><span>Einheiten fertig</span></div>
+                <div class="kpi"><b id="mAudio">0 / 18</b><span>Audio gehört</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="prog-meta"><span id="mNext">Einheit 01</span><span id="mPct">0 %</span></div>
+              <div class="prog-bar"><i id="mBar" style="width:0%"></i></div>
+            </div>
+          </a>
+
+          <a class="app-tile c1" href="./c1/index.html">
+            <div class="tile-top">
+              <span class="tile-pill">Deutsch C1</span>
+              <span class="tile-arrow">→</span>
+            </div>
+            <div>
+              <h2>Deutsch C1</h2>
+              <div class="kpi-grid">
+                <div class="kpi"><b id="c1Stufen">0 / 90</b><span>Stufen gelöst</span></div>
+                <div class="kpi"><b id="c1Karten">0 / 996</b><span>Karten gelernt</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="prog-meta"><span id="c1Due">18 Themen · 1.015 Aufgaben</span><span id="c1Pct">0 %</span></div>
+              <div class="prog-bar"><i id="c1Bar" style="width:0%"></i></div>
+            </div>
+          </a>
+        </section>
+      </div>
     </main>
+
+    <footer class="app-footer">
+      <nav class="app-footer-in" aria-label="Navigation">
+        <a class="ft-item on" href="./index.html" aria-current="page">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+          <span>Start</span>
+        </a>
+        <a class="ft-item" href="./methodik/index.html">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Methodik</span>
+        </a>
+        <a class="ft-item" href="./c1/index.html">
+          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="16" height="14" rx="2"/><path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/></svg>
+          <span>Deutsch C1</span>
+        </a>
+        <button class="ft-item" onclick="window.AN_COACH?.open('heute')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
+          <span>An</span>
+          <span class="ft-badge" id="anFtBadge">0</span>
+        </button>
+      </nav>
+    </footer>
   </div>
 
-  <script src="./shared/an-v3-nouns.js?v=9" defer></script>
-  <script src="./shared/an-v3-knowledge.js?v=9" defer></script>
-  <script src="./shared/an-coach.js?v=9" defer></script>
+  <script src="./shared/an-v3-nouns.js?v=10" defer></script>
+  <script src="./shared/an-v3-knowledge.js?v=10" defer></script>
+  <script src="./shared/an-coach.js?v=10" defer></script>
   <script type="module" src="./shared/cloud-sync.js?v=20261214"></script>
   <script>
     function renderMethodikStats(db) {
@@ -290,14 +470,39 @@
       document.getElementById('c1Karten').textContent = `${learned} / 996`;
       document.getElementById('c1Pct').textContent = `${pct} %`;
       document.getElementById('c1Bar').style.width = `${Math.max(pct, stufen ? 4 : 0)}%`;
-      updateAnLine();
+      updateAnCard();
     }
 
-    function updateAnLine() {
+    function updateAnCard() {
       if (!window.AN_COACH) return;
       const s = window.AN_COACH.getSummary();
-      if (s.dueCount > 0 || s.mistakeCount > 0) {
+      const h = new Date().getHours();
+      const greet = h < 11 ? 'Guten Morgen, Quang!' : h < 18 ? 'Hallo Quang!' : 'Guten Abend, Quang!';
+      const titleEl = document.getElementById('anHubTitle');
+      const subEl = document.getElementById('anHubSub');
+      const faceEl = document.getElementById('anHubFace');
+      const errBtn = document.getElementById('anErrBtn');
+      const badge = document.getElementById('anFtBadge');
+
+      errBtn.textContent = `Fehler (${s.mistakeCount})`;
+      const totalAlert = s.dueCount + s.mistakeCount;
+      badge.textContent = totalAlert > 99 ? '99+' : String(totalAlert);
+      badge.classList.toggle('show', totalAlert > 0);
+
+      if (s.dueCount > 0) {
+        titleEl.textContent = `${greet} ${s.dueCount} Wiederholung${s.dueCount > 1 ? 'en' : ''} fällig.`;
+        subEl.textContent = `Serie: ${s.streak} T. · ${s.mistakeCount} offene Fehler. Womit möchtest du starten?`;
+        faceEl.src = './assets/an/coach-an-surprised.jpg';
         document.getElementById('c1Due').textContent = `${s.dueCount} fällig · ${s.mistakeCount} Fehler`;
+      } else if (s.mistakeCount > 0) {
+        titleEl.textContent = `${greet} ${s.mistakeCount} Fehler zum Wiederholen.`;
+        subEl.textContent = `Kurz die Fehlerbox prüfen oder direkt ein neues Thema starten?`;
+        faceEl.src = './assets/an/coach-an-thinking.jpg';
+        document.getElementById('c1Due').textContent = `${s.mistakeCount} Fehler offen`;
+      } else {
+        titleEl.textContent = `${greet} Womit starten wir heute?`;
+        subEl.textContent = s.streak > 0 ? `${s.streak} Tage Serie aktiv — Methodik oder Deutsch C1?` : 'Methodik, Deutsch C1 oder schnelle Suche?';
+        faceEl.src = './assets/an/coach-an-happy.jpg';
       }
     }
 
@@ -308,8 +513,8 @@
       if (rawC) renderC1Stats(JSON.parse(rawC));
     } catch {}
 
-    window.addEventListener('an-coach-updated', updateAnLine);
-    window.addEventListener('DOMContentLoaded', updateAnLine);
+    window.addEventListener('an-coach-updated', updateAnCard);
+    window.addEventListener('DOMContentLoaded', updateAnCard);
 
     async function hubToggleCloud() {
       if (!window.MEIN_CLOUD) return;

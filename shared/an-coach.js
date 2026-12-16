@@ -324,8 +324,8 @@
     }
     const sum = getSummary();
     const count = sum.dueCount + sum.mistakeCount;
-    const hide = document.body.classList.contains('in-focus-mode');
-    fab.className = 'an-fab' + (APP_ID === 'hub' ? ' an-hub' : '') + (hide ? ' an-hidden' : '');
+    const hide = APP_ID === 'hub' || document.body.classList.contains('in-focus-mode');
+    fab.className = 'an-fab' + (hide ? ' an-hidden' : '');
     const face = mood !== 'neutral' ? mood : (sum.dueCount > 0 ? 'surprised' : (sum.streak >= 3 ? 'happy' : 'neutral'));
     fab.innerHTML = `<img src="${avatarUrl(face)}" alt="An">${count > 0 ? `<span class="an-badge">${count > 99 ? '99+' : count}</span>` : ''}`;
   }
