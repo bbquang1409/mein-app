@@ -1,22 +1,22 @@
-/* Mein App · Methodik v4 Tokens (Azure Workspace · Default 15px · Adjustable 15/17/19px) */
 :root {
-  --bg: #edf3fc;
+  --bg: #f1f7f3;
   --surface: #ffffff;
-  --subtle: #e5effb;
-  --subtle-hover: #dce8f8;
-  --border: #d5e2f2;
-  --border-strong: #9ebce2;
-  --ink: #12284a;
-  --ink2: #445f85;
-  --brand: #294e91;
-  --brand2: #3b6dbb;
-  --grad-hero: linear-gradient(130deg, #294e91 0%, #3b6dbb 72%, #5484c5 100%);
+  --subtle: #e3f0e8;
+  --subtle-hover: #d5e8dc;
+  --border: #cce0d4;
+  --border-strong: #8fc2a3;
+  --ink: #0f291c;
+  --ink2: #466656;
+  --brand: #1b6340;
+  --brand2: #247d52;
+  --grad-hero: linear-gradient(140deg, #134a30 0%, #1d6b46 52%, #2e9162 100%);
+  --grad-c1: linear-gradient(140deg, #215226 0%, #317538 54%, #479c50 100%);
 
-  --good-bg: #e3f4ec;
-  --good-border: #1f8a5b;
-  --good-ink: #14573c;
+  --good-bg: #e4f6ec;
+  --good-border: #1e8755;
+  --good-ink: #125234;
 
-  --warn-bg: #fff3dd;
+  --warn-bg: #fff5df;
   --warn-border: #d9820b;
   --warn-ink: #7a4a08;
 
@@ -32,59 +32,29 @@
   --font-display: "Plus Jakarta Sans", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
 
-  /* Compatibility aliases for index.html & c1/index.html */
-  --bg-canvas: var(--bg);
-  --bg-surface: var(--surface);
-  --bg-surface-subtle: var(--subtle);
-  --az-2: var(--bg);
-  --az-3: var(--subtle);
-  --az-4: var(--subtle-hover);
-  --border-subtle: var(--border);
-  --border-control: var(--border);
-  --border-on-brand: rgba(255, 255, 255, 0.24);
-  --ink-primary: var(--ink);
-  --ink-secondary: var(--ink2);
-  --ink-on-brand: #ffffff;
-  --ink-on-brand-muted: #dbeaff;
-  --brand-deep: var(--brand);
-  --brand-mid: var(--brand2);
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-pill: 9999px;
-  --text-xs: 13px;
-  --text-sm: 14px;
-  --text-base: 15px;
-  --text-2xl: clamp(1.5rem, 1.3rem + 1vw, 2rem);
-  --shadow-sm: 0 2px 10px rgba(20, 43, 80, 0.06);
-  --shadow-hero: 0 12px 28px -6px rgba(29, 76, 147, 0.22);
-  --dur-base: 200ms;
+  --shadow-sm: 0 2px 10px rgba(15, 41, 28, 0.06);
+  --shadow-hero: 0 14px 30px -10px rgba(19, 74, 48, 0.36);
+  --dur-base: 180ms;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme="night"] {
-  --bg: #0c1728;
-  --surface: #13233b;
-  --subtle: #1a2f4d;
-  --subtle-hover: #223b60;
-  --border: #253f63;
-  --border-strong: #456a9e;
-  --ink: #eef4fc;
-  --ink2: #a9c0de;
-  --brand: #4f86d9;
-  --brand2: #76a8f2;
-  --grad-hero: linear-gradient(130deg, #163058 0%, #234b87 72%, #3162ab 100%);
+  --bg: #0b1610;
+  --surface: #12241b;
+  --subtle: #1a3326;
+  --subtle-hover: #224232;
+  --border: #254736;
+  --border-strong: #41785c;
+  --ink: #ecf7f0;
+  --ink2: #9fc2ae;
+  --brand: #34a06b;
+  --brand2: #52c089;
+  --grad-hero: linear-gradient(140deg, #103824 0%, #195738 56%, #24784e 100%);
+  --grad-c1: linear-gradient(140deg, #1a3f1e 0%, #275e2c 56%, #367d3d 100%);
 
-  --good-bg: #133529;
-  --good-border: #2d8a64;
-  --good-ink: #8ce4be;
+  --good-bg: #123322;
+  --good-border: #2d8a5b;
+  --good-ink: #8ce4b5;
 
   --warn-bg: #382912;
   --warn-border: #b37a1d;
@@ -95,13 +65,20 @@
   --bad-ink: #ffadb8;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 
-body {
+html, body {
   margin: 0;
+  padding: 0;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
   font-family: var(--font-sans);
   font-size: var(--fs-body);
-  line-height: 1.62;
+  line-height: 1.58;
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -118,6 +95,5 @@ body {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

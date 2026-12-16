@@ -1,244 +1,321 @@
 <!doctype html>
-<html lang="vi">
+<html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Mein App · Quang</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=5">
+  <title>Methodik &amp; C1</title>
+  <link rel="manifest" href="./manifest.webmanifest?v=9">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=5">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=5">
-  <meta name="theme-color" content="#294e91">
+  <meta name="theme-color" content="#1b6340">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Mein App">
+  <meta name="apple-mobile-web-app-title" content="Methodik & C1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./methodik/tokens.css">
+  <link rel="stylesheet" href="./methodik/tokens.css?v=9">
+  <link rel="stylesheet" href="./shared/an-coach.css?v=9">
   <style>
-    body {
-      min-height: 100dvh;
+    .hub-shell {
+      height: 100dvh;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
-    .hub-wrap {
-      width: min(1040px, 92%);
-      margin: auto;
-      padding: clamp(28px, 6vh, 64px) 0;
+    .hub-bar {
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
-    .eyebrow {
-      font-size: var(--text-xs);
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--brand-mid);
-    }
-    .hub-head {
-      margin-bottom: var(--space-8);
+    .hub-bar-in {
+      width: min(860px, 100%);
+      margin: 0 auto;
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: var(--space-4);
-      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--ink);
+    }
+    .hub-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--grad-hero);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
     .cloud-pill {
-      font-family: inherit;
-      font-size: var(--text-sm);
-      font-weight: 600;
-      padding: 9px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-control);
-      background: var(--bg-surface);
-      color: var(--brand-deep);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--brand);
+      font: 700 13px/1 var(--font-sans);
+      padding: 8px 13px;
+      border-radius: 999px;
       cursor: pointer;
+      min-height: 36px;
     }
-    .cloud-pill:hover { background: var(--az-3); }
-    .hub-head h1 {
-      font-family: var(--font-display);
-      font-size: clamp(2.1rem, 4.5vw, 3.25rem);
-      line-height: 1.12;
-      letter-spacing: -0.035em;
-      margin: var(--space-2) 0 var(--space-3);
-      color: var(--ink-primary);
+    .cloud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #94a3b8;
     }
-    .hub-head p {
-      margin: 0;
-      font-size: var(--text-base);
-      color: var(--ink-secondary);
-      max-width: 58ch;
-    }
-    .hub-grid {
+    .cloud-dot.on { background: #16a34a; }
+
+    .hub-main {
+      flex: 1;
+      min-height: 0;
+      width: min(860px, 100%);
+      margin: 0 auto;
+      padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: var(--space-5);
-      align-items: stretch;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
     }
-    .hub-card {
+    .app-tile {
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border-radius: var(--radius-lg);
-      padding: clamp(24px, 3vw, 34px);
+      border-radius: 22px;
+      padding: 22px;
       text-decoration: none;
-      transition: transform var(--dur-base) var(--ease-out-expo), box-shadow var(--dur-base) var(--ease-out-expo);
+      color: #ffffff;
+      border: 0;
+      overflow: hidden;
+      transition: transform 150ms var(--ease-out-expo);
     }
-    .hub-card--primary {
+    .app-tile:active { transform: scale(0.985); }
+    .app-tile.methodik {
       background: var(--grad-hero);
-      color: var(--ink-on-brand);
       box-shadow: var(--shadow-hero);
     }
-    .hub-card--primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 18px 36px -8px rgba(29, 76, 147, 0.3);
+    .app-tile.c1 {
+      background: var(--grad-c1);
+      box-shadow: 0 14px 30px -10px rgba(33, 82, 38, 0.4);
     }
-    .hub-card--secondary {
-      background: var(--bg-surface);
-      color: var(--ink-primary);
-      border: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-sm);
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .hub-card--secondary:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-strong);
-    }
-    .hub-badge {
-      display: inline-block;
-      font-size: var(--text-xs);
+    .tile-pill {
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      margin-bottom: var(--space-4);
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ecfdf5;
     }
-    .hub-card--primary .hub-badge {
-      background: rgba(255, 255, 255, 0.16);
-      color: var(--ink-on-brand-muted);
+    .tile-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 700;
+      flex-shrink: 0;
     }
-    .hub-card--secondary .hub-badge {
-      background: var(--az-3);
-      color: var(--brand-deep);
-    }
-    .hub-card h2 {
+    .app-tile h2 {
       font-family: var(--font-display);
-      font-size: clamp(1.5rem, 2.5vw, 2rem);
-      line-height: 1.2;
-      margin: 0 0 var(--space-3);
+      font-size: clamp(23px, 5vw, 30px);
+      line-height: 1.15;
       letter-spacing: -0.025em;
+      margin: 0 0 14px;
     }
-    .hub-card p {
-      margin: 0 0 var(--space-5);
-      font-size: var(--text-base);
-      line-height: 1.6;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
-    .hub-card--primary p {
-      color: var(--ink-on-brand-muted);
+    .kpi {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 13px;
+      padding: 10px 12px;
     }
-    .hub-card--secondary p {
-      color: var(--ink-secondary);
+    .kpi b {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 18px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
     }
-    .hub-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-      font-size: var(--text-xs);
-      padding-top: var(--space-4);
-      border-top: 1px solid var(--border-on-brand);
-      align-items: center;
-      justify-content: space-between;
+    .kpi span {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.86);
     }
-    .hub-card--secondary .hub-meta {
-      border-top-color: var(--border-subtle);
-      color: var(--ink-secondary);
-    }
-    .hub-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 700;
-      font-size: var(--text-sm);
-    }
-    .hub-foot {
-      margin-top: var(--space-6);
-      font-size: var(--text-xs);
-      color: var(--ink-secondary);
+    .prog-row { margin-top: 12px; }
+    .prog-meta {
       display: flex;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: var(--space-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
     }
-    @media (max-width: 820px) {
-      .hub-grid {
-        grid-template-columns: 1fr;
+    .prog-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+    .prog-bar i {
+      display: block;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 260ms var(--ease-out-expo);
+    }
+
+    @media (min-width: 760px) {
+      .hub-main {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr;
+        align-content: center;
+        padding: 36px 24px;
+        gap: 20px;
+      }
+      .app-tile {
+        max-height: 440px;
+        align-self: center;
+        padding: 28px;
       }
     }
   </style>
 </head>
 <body>
-  <main class="hub-wrap">
-    <header class="hub-head">
-      <div style="display:flex;align-items:center;gap:14px">
-        <img src="./assets/icon-192.png?v=5" alt="Logo Mein App" width="56" height="56" style="border-radius:14px;box-shadow:var(--shadow-sm);flex-shrink:0">
-        <div>
-          <div class="eyebrow">Quang Bùi · Deutsch &amp; DaF</div>
-          <h1 style="margin:2px 0 4px">Mein App</h1>
+  <div class="hub-shell">
+    <header class="hub-bar">
+      <div class="hub-bar-in">
+        <div class="hub-brand">
+          <span class="hub-logo">MC</span>
+          <span>Methodik &amp; C1</span>
         </div>
+        <button class="cloud-pill" id="hubCloudBtn" onclick="hubToggleCloud()">
+          <span class="cloud-dot" id="hubCloudDot"></span>
+          <span id="hubCloudTxt">Anmelden</span>
+        </button>
       </div>
-      <button class="cloud-pill" id="hubCloudBtn" onclick="hubToggleCloud()">☁ Đăng nhập Google</button>
     </header>
 
-    <section class="hub-grid" aria-label="Hai nhánh học tập chính">
-      <a class="hub-card hub-card--primary" href="./methodik/index.html">
+    <main class="hub-main">
+      <a class="app-tile methodik" href="./methodik/index.html">
+        <div class="tile-top">
+          <span class="tile-pill">DaF · DLL 1–7</span>
+          <span class="tile-arrow">→</span>
+        </div>
         <div>
-          <span class="hub-badge">18 tuần · 126 buổi · Chuẩn Goethe DLL 1–7</span>
           <h2>Methodik &amp; Didaktik</h2>
-          <p>Chương trình tự học phương pháp dạy tiếng Đức A1–B1 cho học viên Việt Nam: quản trị lớp, SOS-Modell, ngữ âm Laute(r) bitte!, 4 kỹ năng, Lehrskizze, đánh giá và audio song ngữ nghe trước khi ngủ.</p>
+          <div class="kpi-grid">
+            <div class="kpi"><b id="mDone">0 / 126</b><span>Einheiten fertig</span></div>
+            <div class="kpi"><b id="mAudio">0 / 18</b><span>Audio gehört</span></div>
+          </div>
         </div>
-        <div class="hub-meta">
-          <span class="tabular-nums" id="hubProgress">30 phút / ngày · Mix 4 dạng bài</span>
-          <span class="hub-cta">Vào buổi học →</span>
+        <div class="prog-row">
+          <div class="prog-meta"><span id="mNext">Einheit 01</span><span id="mPct">0 %</span></div>
+          <div class="prog-bar"><i id="mBar" style="width:0%"></i></div>
         </div>
       </a>
 
-      <a class="hub-card hub-card--secondary" href="./c1/index.html">
+      <a class="app-tile c1" href="./c1/index.html">
+        <div class="tile-top">
+          <span class="tile-pill">Deutsch C1</span>
+          <span class="tile-arrow">→</span>
+        </div>
         <div>
-          <span class="hub-badge">100 % Deutsch · Grammatik &amp; Original-Wortschatz</span>
           <h2>Deutsch C1</h2>
-          <p>8 Grammatik-Themen (515 Aufgaben), Original-Wortschatz Kapitel A–E (235 Wörter), Wortschatz-Leiter, Umgangssprache → Gehoben, Redemittel &amp; 539 Redewendungen mit Bildern.</p>
+          <div class="kpi-grid">
+            <div class="kpi"><b id="c1Stufen">0 / 90</b><span>Stufen gelöst</span></div>
+            <div class="kpi"><b id="c1Karten">0 / 996</b><span>Karten gelernt</span></div>
+          </div>
         </div>
-        <div class="hub-meta">
-          <span class="tabular-nums" id="hubC1Progress">Focus Mode · Google-Sync</span>
-          <span class="hub-cta">C1 starten →</span>
+        <div class="prog-row">
+          <div class="prog-meta"><span id="c1Due">18 Themen · 1.015 Aufgaben</span><span id="c1Pct">0 %</span></div>
+          <div class="prog-bar"><i id="c1Bar" style="width:0%"></i></div>
         </div>
       </a>
-    </section>
+    </main>
+  </div>
 
-    <footer class="hub-foot">
-      <span id="hubCloudMsg">Dữ liệu lưu cục bộ · Đăng nhập Google để đồng bộ giữa Desktop, iPad và Handy.</span>
-      <span>Mein App v3.0 · Azure Workspace</span>
-    </footer>
-  </main>
-
+  <script src="./shared/an-v3-nouns.js?v=9" defer></script>
+  <script src="./shared/an-v3-knowledge.js?v=9" defer></script>
+  <script src="./shared/an-coach.js?v=9" defer></script>
   <script type="module" src="./shared/cloud-sync.js?v=20261214"></script>
   <script>
-    function showDoneCount(db) {
-      const done = Object.values(db?.logs || {}).filter(x => x && x.done).length;
-      if (done > 0) {
-        document.getElementById('hubProgress').textContent = `Đã hoàn thành ${done} / 126 buổi`;
+    function renderMethodikStats(db) {
+      const logs = db?.logs || {};
+      const done = Object.values(logs).filter(x => x && x.done).length;
+      const heard = Object.values(logs).filter(x => x && x.ev && x.ev.heard).length;
+      const cur = (Number.isInteger(db?.i) ? db.i : 0) + 1;
+      const pct = Math.round((done / 126) * 100);
+      document.getElementById('mDone').textContent = `${done} / 126`;
+      document.getElementById('mAudio').textContent = `${heard} / 18`;
+      document.getElementById('mNext').textContent = `Einheit ${String(cur).padStart(2, '0')}`;
+      document.getElementById('mPct').textContent = `${pct} %`;
+      document.getElementById('mBar').style.width = `${Math.max(pct, done ? 4 : 0)}%`;
+    }
+
+    function renderC1Stats(db) {
+      const gram = db?.gram || {};
+      const cards = db?.cards || {};
+      const stufen = Object.values(gram).filter(x => x && x.total && x.correct / x.total >= 0.7).length;
+      const learned = Object.values(cards).filter(x => x && (x.box || 1) >= 2).length;
+      const pct = Math.round((stufen / 90) * 100);
+      document.getElementById('c1Stufen').textContent = `${stufen} / 90`;
+      document.getElementById('c1Karten').textContent = `${learned} / 996`;
+      document.getElementById('c1Pct').textContent = `${pct} %`;
+      document.getElementById('c1Bar').style.width = `${Math.max(pct, stufen ? 4 : 0)}%`;
+      updateAnLine();
+    }
+
+    function updateAnLine() {
+      if (!window.AN_COACH) return;
+      const s = window.AN_COACH.getSummary();
+      if (s.dueCount > 0 || s.mistakeCount > 0) {
+        document.getElementById('c1Due').textContent = `${s.dueCount} fällig · ${s.mistakeCount} Fehler`;
       }
     }
+
     try {
-      const raw = localStorage.getItem('methodik-quang-v3') || localStorage.getItem('methodik-quang-v2') || localStorage.getItem('methodik-quang-v1');
-      if (raw) showDoneCount(JSON.parse(raw));
+      const rawM = localStorage.getItem('methodik-quang-v3') || localStorage.getItem('methodik-quang-v2');
+      if (rawM) renderMethodikStats(JSON.parse(rawM));
+      const rawC = localStorage.getItem('c1-quang-v1');
+      if (rawC) renderC1Stats(JSON.parse(rawC));
     } catch {}
+
+    window.addEventListener('an-coach-updated', updateAnLine);
+    window.addEventListener('DOMContentLoaded', updateAnLine);
 
     async function hubToggleCloud() {
       if (!window.MEIN_CLOUD) return;
       const st = window.MEIN_CLOUD.getState();
       if (st.user) {
-        if (confirm(`Đăng xuất khỏi ${st.user.email}?`)) await window.MEIN_CLOUD.signOut();
+        if (confirm(`Abmelden (${st.user.email})?`)) await window.MEIN_CLOUD.signOut();
       } else {
         await window.MEIN_CLOUD.signIn();
       }
@@ -248,20 +325,24 @@
     function initHubCloud() {
       if (!window.MEIN_CLOUD) return;
       window.MEIN_CLOUD.onState(async st => {
-        const b = document.getElementById('hubCloudBtn');
-        const m = document.getElementById('hubCloudMsg');
+        const dot = document.getElementById('hubCloudDot');
+        const txt = document.getElementById('hubCloudTxt');
         if (st.user) {
-          b.textContent = `☁ ${st.user.displayName ? st.user.displayName.split(' ').slice(-1)[0] : 'Google'} ✓`;
-          m.textContent = `Đã kết nối Google Cloud (${st.user.email}) · Tự đồng bộ 3 thiết bị.`;
+          dot.classList.add('on');
+          txt.textContent = 'Cloud';
           if (hubPulledUid !== st.user.uid) {
             hubPulledUid = st.user.uid;
-            const remote = await window.MEIN_CLOUD.pull('methodik');
-            if (remote) showDoneCount(remote);
+            const [remM, remC] = await Promise.all([
+              window.MEIN_CLOUD.pull('methodik'),
+              window.MEIN_CLOUD.pull('c1')
+            ]);
+            if (remM) renderMethodikStats(remM);
+            if (remC) renderC1Stats(remC);
           }
         } else {
           hubPulledUid = null;
-          b.textContent = '☁ Đăng nhập Google';
-          m.textContent = st.message || 'Dữ liệu lưu cục bộ · Đăng nhập Google để đồng bộ giữa Desktop, iPad và Handy.';
+          dot.classList.remove('on');
+          txt.textContent = 'Anmelden';
         }
       });
     }

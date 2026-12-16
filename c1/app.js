@@ -137,6 +137,17 @@ function pickMc(oi) {
   const q = sess.items[sess.idx];
   sess.picked = oi; sess.checked = true; sess.isRight = oi === q.answer;
   if (sess.isRight) sess.correct++;
+  else if (window.AN_COACH) {
+    window.AN_COACH.recordMistake({
+      app: 'c1',
+      topicId: sess.topic.id,
+      topicTitle: `${sess.topic.title} · Stufe ${sess.level}`,
+      href: `c1/index.html?topic=${encodeURIComponent(sess.topic.id)}&lvl=${sess.level}`,
+      q: q.prompt || q.question || q.task || '',
+      correct: q.options[q.answer],
+      hint: q.question || q.task || ''
+    });
+  }
   render();
 }
 function checkFill() {
@@ -145,19 +156,42 @@ function checkFill() {
   const val = $('fillIn') ? $('fillIn').value : sess.input;
   sess.input = val; sess.checked = true; sess.isRight = norm(val) === norm(q.answer);
   if (sess.isRight) sess.correct++;
+  else if (window.AN_COACH) {
+    window.AN_COACH.recordMistake({
+      app: 'c1',
+      topicId: sess.topic.id,
+      topicTitle: `${sess.topic.title} · Stufe ${sess.level}`,
+      href: `c1/index.html?topic=${encodeURIComponent(sess.topic.id)}&lvl=${sess.level}`,
+      q: q.prompt || '',
+      correct: q.answer,
+      hint: q.hint || q.task || ''
+    });
+  }
   render();
 }
 function nextDrill() {
   if (!sess) return;
   if (sess.idx + 1 < sess.items.length) {
     sess.idx++; sess.picked = null; sess.input = ''; sess.checked = false; sess.isRight = false; sess.showHint = false;
-    render(); scrollTo(0, 0);
+    render();
   } else {
     sess.done = true;
     const k = `${sess.topic.id}:${sess.level}`;
     const prev = db.gram[k] || { correct: 0 };
     db.gram[k] = { correct: Math.max(prev.correct || 0, sess.correct), total: sess.items.length };
-    save(); render(); scrollTo(0, 0);
+    save();
+    if (window.AN_COACH) {
+      window.AN_COACH.recordResult({
+        key: 'c1:' + k,
+        app: 'c1',
+        title: `${sess.topic.title} · Stufe ${sess.level}`,
+        sub: sess.topic.tag || 'Deutsch C1',
+        href: `c1/index.html?topic=${encodeURIComponent(sess.topic.id)}&lvl=${sess.level}`,
+        score: sess.correct,
+        total: sess.items.length
+      });
+    }
+    render();
   }
 }
 
@@ -262,22 +296,33 @@ function rateFlash(knew) {
   scrollTo(0, 0);
 }
 
+const SVG_IC = {
+  gram: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  vocab: '<svg viewBox="0 0 24 24"><rect x="2" y="6" width="16" height="14" rx="2"/><path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/></svg>',
+  profil: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>'
+};
+
 function renderChrome(active) {
-  const tabs = [['gram', '📘', 'Grammatik'], ['vocab', '🗂', 'Wortschatz'], ['profil', '●', 'Profil']];
+  const tabs = [['gram', SVG_IC.gram, 'Grammatik'], ['vocab', SVG_IC.vocab, 'Wortschatz'], ['profil', SVG_IC.profil, 'Profil']];
+  const isAuth = !!(cloudState && cloudState.user);
   return {
     top: `<header class="top"><div class="top-in">
-      <a class="hub-back" href="../index.html"><img src="../assets/icon-192.png?v=5" alt=""><span>‹ Mein App</span></a>
-      <nav class="top-nav-desk">${tabs.map(([k, , lbl]) => `<button class="${active === k ? 'on' : ''}" onclick="goView('${k}')">${lbl}</button>`).join('')}</nav>
-      <div class="top-actions">
-        <a class="switch-pill" href="../methodik/index.html">⇄ Methodik</a>
+      <a class="hub-back" href="../index.html" aria-label="Start">MC</a>
+      <div class="seg-branch">
+        <a href="../methodik/index.html">Methodik</a>
+        <span class="on">Deutsch C1</span>
       </div>
+      <nav class="top-nav-desk">${tabs.map(([k, , lbl]) => `<button class="${active === k ? 'on' : ''}" onclick="goView('${k}')">${lbl}</button>`).join('')}</nav>
+      <button class="cloud-mini" onclick="goView('profil')"><i class="${isAuth ? 'on' : ''}"></i><span>Cloud</span></button>
     </div></header>`,
-    bottom: `<nav class="bottom" aria-label="Navigation">${tabs.map(([k, ic, lbl]) => `<button class="${active === k ? 'on' : ''}" onclick="goView('${k}')"><span>${ic}</span><span>${lbl}</span></button>`).join('')}</nav>`
+    bottom: `<nav class="bottom" aria-label="Navigation">${tabs.map(([k, ic, lbl]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} onclick="goView('${k}')">${ic}<span>${lbl}</span></button>`).join('')}</nav>`
   };
 }
 
 function render() {
   const root = $('root');
+  document.body.classList.toggle('in-focus-mode', view === 'drill' || view === 'flash');
+  if (window.AN_COACH) window.AN_COACH.refresh();
 
   // 1. FOCUS MODE: GRAMMATIK DRILL
   if (view === 'drill' && sess) {
@@ -549,5 +594,16 @@ function render() {
   root.innerHTML = `${nav.top}<main class="stage"><div class="inner">${mainHtml}</div></main>${nav.bottom}`;
 }
 
-window.addEventListener('load', render);
-render();
+(function initFromQuery() {
+  const qs = new URLSearchParams(location.search);
+  const t = qs.get('topic');
+  const lvl = qs.get('lvl');
+  if (t && TOPICS.some(x => x.id === t)) {
+    curTopicId = t;
+    if (lvl) startDrill(t, Number(lvl));
+    else openTopic(t);
+    return;
+  }
+  render();
+})();
+window.addEventListener('load', () => { if (view === 'vocab' || view === 'vocab-group') render(); });

@@ -194,15 +194,28 @@ function goStep(s) {
   scrollTo(0, 0);
 }
 function finishLesson() {
+  const curIdx = db.i;
+  const wk = WEEKS[Math.floor(curIdx / 7)];
   const l = log();
   l.done = l.done || new Date().toLocaleDateString('vi-VN');
+  if (window.AN_COACH && wk) {
+    const sc = PILOTS[curIdx] ? 3 : qScore(curIdx, l);
+    window.AN_COACH.recordResult({
+      key: 'meth:' + curIdx,
+      app: 'methodik',
+      title: `Einheit ${pad(curIdx + 1)} · ${wk.title}`,
+      sub: wk.dll,
+      href: `methodik/index.html?day=${curIdx}`,
+      score: sc,
+      total: 3
+    });
+  }
   save();
   const next = Array.from({ length: TOTAL_DAYS }, (_, k) => (db.i + 1 + k) % TOTAL_DAYS).find(k => !db.logs[k]?.done);
   if (next != null) db.i = next;
   tab = 'home';
   save();
   render();
-  scrollTo(0, 0);
 }
 function resetCurrentDay() {
   if (!confirm('Đặt lại câu trả lời và trạng thái buổi này?')) return;
@@ -219,8 +232,22 @@ function qPos(j) { return ((j + 11) * 7919 % 103) % 2; }
 function pickQuiz(m, v) {
   const l = log();
   l.answers ??= {};
+  const isFirst = !l.answers[m];
   const x = (l.answers[m] ??= { first: v });
   x.last = v;
+  const qIdx = qIndices(db.i)[m];
+  if (isFirst && v !== qPos(qIdx) && window.AN_COACH && QUIZ[qIdx]) {
+    const q = QUIZ[qIdx];
+    window.AN_COACH.recordMistake({
+      app: 'methodik',
+      topicId: 'day-' + db.i,
+      topicTitle: `Einheit ${pad(db.i + 1)} · ${WEEKS[Math.floor(db.i / 7)].title}`,
+      href: `methodik/index.html?day=${db.i}`,
+      q: q[0],
+      correct: q[1],
+      hint: q[3]
+    });
+  }
   if (qIndices(db.i).every((j, k) => l.answers?.[k]?.last === qPos(j))) {
     l.ev ??= {};
     l.ev.recognized = true;
@@ -679,24 +706,33 @@ function renderStandardStep(i, w, d, l) {
   return { html, canNext };
 }
 
+const NAV_SVG = {
+  home: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  listen: '<svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+  library: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'
+};
+
 function renderNavBar(active) {
-  const items = [['home', '📖', 'Học'], ['listen', '♫', 'Nghe'], ['library', '☰', 'Thư viện']];
-  const cloudLbl = cloudState.user ? `☁ ${esc(cloudState.user.displayName ? cloudState.user.displayName.split(' ').slice(-1)[0] : 'Google')} ✓` : '☁ Đồng bộ';
+  const items = [['home', NAV_SVG.home, 'Học'], ['listen', NAV_SVG.listen, 'Nghe'], ['library', NAV_SVG.library, 'Thư viện']];
+  const isAuth = !!(cloudState && cloudState.user);
   return {
     top: `<header class="app-top"><div class="app-top-in">
-      <a class="app-brand" href="../index.html"><img src="../assets/icon-192.png?v=5" alt=""><span>‹ Mein App</span></a>
-      <nav class="top-nav-desktop">${items.map(([k, , lbl]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} onclick="goTab('${k}')">${lbl}</button>`).join('')}</nav>
-      <div class="top-right-tools">
-        <a class="switch-pill" href="../c1/index.html">⇄ C1</a>
-        <button id="cloudPill" class="top-pill" onclick="handleCloudAction()">${cloudLbl}</button>
+      <a class="app-brand" href="../index.html" aria-label="Start">MC</a>
+      <div class="seg-branch">
+        <span class="on">Methodik</span>
+        <a href="../c1/index.html">Deutsch C1</a>
       </div>
+      <nav class="top-nav-desktop">${items.map(([k, , lbl]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} onclick="goTab('${k}')">${lbl}</button>`).join('')}</nav>
+      <button id="cloudPill" class="cloud-mini" onclick="handleCloudAction()"><i class="${isAuth ? 'on' : ''}"></i><span>Cloud</span></button>
     </div></header>`,
-    bottom: `<nav class="bottom-3" aria-label="Điều hướng chính">${items.map(([k, ic, lbl]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} onclick="goTab('${k}')"><span>${ic}</span><span>${lbl}</span></button>`).join('')}</nav>`
+    bottom: `<nav class="bottom-3" aria-label="Điều hướng chính">${items.map(([k, ic, lbl]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} onclick="goTab('${k}')">${ic}<span>${lbl}</span></button>`).join('')}</nav>`
   };
 }
 
 function render() {
   const root = $('root');
+  document.body.classList.toggle('in-focus-mode', tab === 'lesson');
+  if (window.AN_COACH) window.AN_COACH.refresh();
   const i = db.i, w = WEEKS[Math.floor(i / 7)], d = DAYS[i % 7], l = log();
 
   // CHẾ ĐỘ TẬP TRUNG 3 BƯỚC (Focus Mode)
@@ -731,11 +767,14 @@ function render() {
         <button class="hero-cta" onclick="openLesson(${i})">Bắt đầu buổi học →</button>
       </section>
 
-      <div class="kicker">4 buổi mẫu chiều sâu (4 kỹ năng khác nhau)</div>
-      <button class="row-item" onclick="openLesson(0)"><div><strong>Buổi 01 · Chẩn đoán lỗi</strong><span class="muted">Tình huống công viên · 3 lựa chọn A/B/C · Chưa đủ dữ kiện</span></div><span style="color:var(--brand2);font-weight:700">→</span></button>
-      <button class="row-item" onclick="openLesson(4)"><div><strong>Buổi 05 · Diễn tập 2 lượt</strong><span class="muted">Đối chiếu lời giao việc · xử lý phản ứng bất ngờ</span></div><span style="color:var(--brand2);font-weight:700">→</span></button>
-      <button class="row-item" onclick="openLesson(111)"><div><strong>Buổi 112 · Ngữ âm 5 phút</strong><span class="muted">Laute(r) bitte! · Staat/Stadt · ghép đúng từng phút</span></div><span style="color:var(--brand2);font-weight:700">→</span></button>
-      <button class="row-item" onclick="openLesson(125)"><div><strong>Buổi 126 · Rà soát giáo án 60′</strong><span class="muted">Xử lý biến cố rút gọn giờ · chấm trạng thái hồ sơ</span></div><span style="color:var(--brand2);font-weight:700">→</span></button>`;
+      <div class="kicker">4 buổi mẫu thực hành</div>
+      <div class="pilot-grid">
+        <button class="pilot-tile" onclick="openLesson(0)"><span class="ptag">BUỔI 01</span><strong>Chẩn đoán lỗi</strong><span>Công viên · A/B/C</span></button>
+        <button class="pilot-tile" onclick="openLesson(4)"><span class="ptag">BUỔI 05</span><strong>Diễn tập 2 lượt</strong><span>Hộp &amp; đồng xu</span></button>
+        <button class="pilot-tile" onclick="openLesson(111)"><span class="ptag">BUỔI 112</span><strong>Ngữ âm 5 phút</strong><span>Laute(r) bitte!</span></button>
+        <button class="pilot-tile" onclick="openLesson(125)"><span class="ptag">BUỔI 126</span><strong>Giáo án 60′</strong><span>Rút gọn giờ</span></button>
+      </div>
+      <button class="row-item" style="background:var(--subtle);border:1px solid var(--border);border-radius:14px;padding:12px 14px" onclick="openListen(${Math.floor(i / 7)})"><div><strong>Audio · 18 chương MP3</strong><span class="muted">21,8 phút</span></div><strong style="color:var(--brand)">▶</strong></button>`;
   } else if (tab === 'listen') {
     const wk = WEEKS[audioWeek], segs = TRACKS[audioWeek] || [];
     mainHtml = `
@@ -852,4 +891,14 @@ function render() {
   root.innerHTML = `${nav.top}<main class="stage"><div class="stage-inner">${mainHtml}</div></main>${nav.bottom}`;
 }
 
-render();
+(function initMethodikQuery() {
+  const d = new URLSearchParams(location.search).get('day');
+  if (d !== null) {
+    const idx = Number(d);
+    if (Number.isInteger(idx) && idx >= 0 && idx < TOTAL_DAYS) {
+      openLesson(idx);
+      return;
+    }
+  }
+  render();
+})();
