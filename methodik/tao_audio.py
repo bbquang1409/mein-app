@@ -91,7 +91,8 @@ async def main():
             h = hashlib.sha256(f"{voice}|{rate}|{text}".encode("utf-8")).hexdigest()
             seg_file = cache_root / f"{h}.mp3"
 
-            for attempt in range(3):
+            was_cached = seg_file.exists()
+            for attempt in range(6):
                 try:
                     if not seg_file.exists():
                         await edge_tts.Communicate(text, voice, rate=rate).save(str(seg_file))
@@ -99,11 +100,15 @@ async def main():
                     if sec < 0.8:
                         raise ValueError("Short segment")
                     break
-                except Exception:
+                except Exception as exc:
                     seg_file.unlink(missing_ok=True)
-                    if attempt == 2:
+                    if attempt == 5:
                         raise
-                    await asyncio.sleep(2)
+                    wait = [3, 6, 10, 15, 22][attempt]
+                    print(f"  -> retry {attempt + 1}/5 after {wait}s ({type(exc).__name__})", flush=True)
+                    await asyncio.sleep(wait)
+            if not was_cached:
+                await asyncio.sleep(0.8)
 
             elapsed += sec
             parts.append(f"file '{seg_file.name}'")
