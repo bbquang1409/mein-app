@@ -185,11 +185,9 @@
       box-shadow: 0 10px 24px -10px rgba(27, 99, 64, 0.4);
     }
     .app-tile.c1 {
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--border);
-      border-left: 5px solid #2e8b57;
-      box-shadow: var(--shadow-sm);
+      background: linear-gradient(135deg, #0f4c5c 0%, #166d80 55%, #2491a6 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 24px -10px rgba(15, 76, 92, 0.42);
     }
     .tile-top {
       display: flex;
@@ -205,10 +203,6 @@
       background: rgba(255, 255, 255, 0.2);
       color: #ecfdf5;
     }
-    .app-tile.c1 .tile-pill {
-      background: var(--subtle);
-      color: var(--brand);
-    }
     .tile-arrow {
       width: 32px;
       height: 32px;
@@ -218,10 +212,6 @@
       place-items: center;
       font-size: 16px;
       font-weight: 700;
-    }
-    .app-tile.c1 .tile-arrow {
-      background: var(--subtle);
-      color: var(--brand);
     }
     .app-tile h2 {
       font-family: var(--font-display);
@@ -236,9 +226,6 @@
       color: rgba(255, 255, 255, 0.9);
       font-variant-numeric: tabular-nums;
     }
-    .app-tile.c1 .tile-stat {
-      color: var(--ink2);
-    }
     .prog-meta {
       display: flex;
       justify-content: space-between;
@@ -248,17 +235,11 @@
       margin-bottom: 5px;
       font-variant-numeric: tabular-nums;
     }
-    .app-tile.c1 .prog-meta {
-      color: var(--ink2);
-    }
     .prog-bar {
       height: 6px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.24);
       overflow: hidden;
-    }
-    .app-tile.c1 .prog-bar {
-      background: var(--subtle);
     }
     .prog-bar i {
       display: block;
@@ -266,9 +247,6 @@
       background: #ffffff;
       border-radius: 999px;
       transition: width 260ms var(--ease-out-expo);
-    }
-    .app-tile.c1 .prog-bar i {
-      background: #2e8b57;
     }
 
     .app-footer {
