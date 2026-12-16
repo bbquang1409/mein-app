@@ -1,9 +1,8 @@
-// Mein App · Deutsch C1 (100% Deutsch · Babbel/Busuu/Seedlang Layout)
-// Dữ liệu gốc: Grammatik (8 Themen × 5 Stufen), Wortschatz C1 (Kapitel A–E, 235 Wörter),
-// Wortschatz-Leiter, Umgangssprache vs. Gehoben (64), Redemittel (64), Redewendungen (539 + 539 Bilder).
 const DL_BASE = 'https://bbquang1409.github.io/Deutsch-Lernen/';
 const TOPICS = (window.GRAMMATIK_DATA && window.GRAMMATIK_DATA.topics) || [];
-const WS_CHAPTERS = (window.DL_WORTSCHATZ && window.DL_WORTSCHATZ.C1) || [];
+const WS_ORDER = ['c1-kapitel-a-c1', 'c1-kapitel-b-c1', 'c1-kapitel-c-c1', 'c1-kapitel-d-c1', 'c1-kapitel-e-c1'];
+const WS_CHAPTERS = ((window.DL_WORTSCHATZ && window.DL_WORTSCHATZ.C1) || []).slice().sort((a, b) => WS_ORDER.indexOf(a.id) - WS_ORDER.indexOf(b.id));
+const WS_UEBUNGEN = window.C1_WORTSCHATZ_UEBUNGEN || {};
 const LEITER = (window.C1Data && window.C1Data.get('wortschatz-leiter')?.items) || [];
 const UMGANG = (window.C1Data && window.C1Data.get('umgangssprache')?.items) || [];
 const REDEMITTEL = (window.C1Data && window.C1Data.get('redemittel')?.items) || [];
@@ -12,10 +11,18 @@ const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'c1-quang-v4';
 const THEME_KEY = 'methodik-theme-v3';
 const FONT_KEY = 'methodik-font-v4';
-const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const norm = s => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.,!?„“"']/g, '');
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
-let db = { gram: {}, cards: {}, updatedAt: 0 };
+let db = { gram: {}, cards: {}, vquiz: {}, updatedAt: 0 };
 let view = 'gram';      // gram | topic | drill | vocab | vocab-group | flash | profil
 let curTopicId = TOPICS[0]?.id || '';
 let curVocabMod = null; // ws | rw | umg | leiter | rede
@@ -33,7 +40,7 @@ try {
   if (raw) {
     const p = JSON.parse(raw);
     if (p && typeof p === 'object') {
-      db = { gram: p.gram || {}, cards: p.cards || p.vocab || {}, updatedAt: Number(p.updatedAt) || 0 };
+      db = { gram: p.gram || {}, cards: p.cards || p.vocab || {}, vquiz: p.vquiz || {}, updatedAt: Number(p.updatedAt) || 0 };
     }
   }
 } catch {}
@@ -80,7 +87,11 @@ function mergeCloud(remote) {
   for (const [k, v] of Object.entries(remote.cards || remote.vocab || {})) {
     if (!mc[k] || (v.box || 1) >= (mc[k].box || 1)) mc[k] = v;
   }
-  db = { gram: mg, cards: mc, updatedAt: Math.max(Number(db.updatedAt) || 0, Number(remote.updatedAt) || 0) };
+  const mv = { ...(db.vquiz || {}) };
+  for (const [k, v] of Object.entries(remote.vquiz || {})) {
+    if (!mv[k] || (v.correct || 0) >= (mv[k].correct || 0)) mv[k] = v;
+  }
+  db = { gram: mg, cards: mc, vquiz: mv, updatedAt: Math.max(Number(db.updatedAt) || 0, Number(remote.updatedAt) || 0) };
   save(true);
   isApplyingRemote = false;
   render();
@@ -140,12 +151,12 @@ function pickMc(oi) {
   else if (window.AN_COACH) {
     window.AN_COACH.recordMistake({
       app: 'c1',
-      topicId: sess.topic.id,
-      topicTitle: `${sess.topic.title} · Stufe ${sess.level}`,
-      href: `c1/index.html?topic=${encodeURIComponent(sess.topic.id)}&lvl=${sess.level}`,
+      topicId: sess.isVocabQuiz ? sess.quizKey : sess.topic.id,
+      topicTitle: sess.isVocabQuiz ? sess.title : `${sess.topic.title} · Stufe ${sess.level}`,
+      href: sess.isVocabQuiz ? 'c1/index.html' : `c1/index.html?topic=${encodeURIComponent(sess.topic.id)}&lvl=${sess.level}`,
       q: q.prompt || q.question || q.task || '',
       correct: q.options[q.answer],
-      hint: q.question || q.task || ''
+      hint: q.hint || q.question || q.task || ''
     });
   }
   render();
@@ -176,6 +187,25 @@ function nextDrill() {
     render();
   } else {
     sess.done = true;
+    if (sess.isVocabQuiz) {
+      db.vquiz ??= {};
+      const prev = db.vquiz[sess.quizKey] || { correct: 0 };
+      db.vquiz[sess.quizKey] = { correct: Math.max(prev.correct || 0, sess.correct), total: sess.items.length };
+      save();
+      if (window.AN_COACH) {
+        window.AN_COACH.recordResult({
+          key: 'c1v:' + sess.quizKey,
+          app: 'c1',
+          title: sess.title,
+          sub: 'Wortschatz C1',
+          href: 'c1/index.html',
+          score: sess.correct,
+          total: sess.items.length
+        });
+      }
+      render();
+      return;
+    }
     const k = `${sess.topic.id}:${sess.level}`;
     const prev = db.gram[k] || { correct: 0 };
     db.gram[k] = { correct: Math.max(prev.correct || 0, sess.correct), total: sess.items.length };
@@ -195,7 +225,125 @@ function nextDrill() {
   }
 }
 
-// Wortschatz / Umgangssprache / Redewendungen Flashcard Sessions
+function buildShuffledMc(prompt, opts, correctIdx, hint, extra = {}) {
+  const indexed = opts.map((text, idx) => ({ text, isCorrect: idx === correctIdx }));
+  const mixed = shuffle(indexed);
+  return {
+    type: 'mc',
+    prompt,
+    options: mixed.map(x => x.text),
+    answer: mixed.findIndex(x => x.isCorrect),
+    hint,
+    ...extra
+  };
+}
+
+function startVocabQuiz(mod, groupKey) {
+  curGroupKey = groupKey;
+  let title = '', items = [], backView = 'vocab-group';
+
+  if (mod === 'ws') {
+    const pack = WS_UEBUNGEN[groupKey];
+    if (!pack || !pack.items?.length) return;
+    title = `${pack.title} · Übung`;
+    items = pack.items.map(it => buildShuffledMc(esc(it.q), it.opts, it.ans, it.hint));
+  } else if (mod === 'rw') {
+    const rwTopics = window.DL_REDEWENDUNGEN_TOPICS || [];
+    const rwAll = window.DL_REDEWENDUNGEN || [];
+    const tp = rwTopics.find(t => t.id === groupKey);
+    const pool = rwAll.filter(x => x.topic === groupKey && x.defDe && x.term);
+    if (pool.length < 4) return;
+    title = `${tp ? tp.title : groupKey} · Übung`;
+    const picked = shuffle(pool).slice(0, Math.min(12, pool.length));
+    items = picked.map((entry, idx) => {
+      const distractors = shuffle(pool.filter(x => x.id !== entry.id)).slice(0, 3);
+      const exDe = entry.examples?.[0]?.de || '';
+      const imgUrl = entry.img ? DL_BASE + entry.img : '';
+      if (idx % 2 === 0) {
+        return buildShuffledMc(
+          `Was bedeutet <em>„${esc(entry.term)}“</em>?`,
+          [entry.defDe, ...distractors.map(d => d.defDe)],
+          0,
+          exDe ? `Beispiel: ${exDe}` : entry.defDe,
+          { img: imgUrl }
+        );
+      }
+      return buildShuffledMc(
+        `Welcher Ausdruck passt zu: <em>„${esc(entry.defDe)}“</em>?`,
+        [entry.term, ...distractors.map(d => d.term)],
+        0,
+        exDe ? `Beispiel: ${exDe}` : `${entry.term} — ${entry.defDe}`,
+        { img: imgUrl }
+      );
+    });
+  } else if (mod === 'umg') {
+    const pool = UMGANG.filter(x => x.theme === groupKey);
+    if (pool.length < 4) return;
+    title = `${groupKey} · Übung`;
+    const picked = shuffle(pool).slice(0, Math.min(8, pool.length));
+    items = picked.map(entry => {
+      const distractors = shuffle(pool.filter(x => x !== entry)).slice(0, 3);
+      return buildShuffledMc(
+        `Gehobene C1-Form für: <em>„${esc(entry.casual)}“</em>`,
+        [entry.formal, ...distractors.map(d => d.formal)],
+        0,
+        entry.note || ''
+      );
+    });
+  } else if (mod === 'rede') {
+    const pool = REDEMITTEL.filter(x => x.func === groupKey);
+    const otherPool = REDEMITTEL.filter(x => x.func !== groupKey);
+    if (!pool.length || otherPool.length < 3) return;
+    title = `${groupKey} · Übung`;
+    const picked = shuffle(pool).slice(0, Math.min(8, pool.length));
+    items = picked.map(entry => {
+      const distractors = shuffle(otherPool).slice(0, 3);
+      return buildShuffledMc(
+        `Welche Wendung passt für: <em>${esc(entry.func)}</em>?${entry.note ? `<br><span class="meta">${esc(entry.note)}</span>` : ''}`,
+        [entry.phrase, ...distractors.map(d => d.phrase)],
+        0,
+        entry.examples?.[0] || entry.note || ''
+      );
+    });
+  } else if (mod === 'leiter') {
+    if (LEITER.length < 4) return;
+    title = 'Wortschatz-Leiter (B1 → C1) · Übung';
+    backView = 'vocab';
+    const picked = shuffle(LEITER).slice(0, Math.min(12, LEITER.length));
+    items = picked.map(entry => {
+      const distractors = shuffle(LEITER.filter(x => x !== entry)).slice(0, 3);
+      return buildShuffledMc(
+        `C1-Entsprechung für (B1): <em>„${esc(entry.b1)}“</em>`,
+        [entry.c1, ...distractors.map(d => d.c1)],
+        0,
+        `B1: ${entry.b1} → B2: ${entry.b2} → C1: ${entry.c1}${entry.def ? ' · ' + entry.def : ''}`
+      );
+    });
+  }
+
+  if (!items.length) return;
+  sess = {
+    isVocabQuiz: true,
+    quizKey: `${mod}:${groupKey}`,
+    mod,
+    groupKey,
+    title,
+    backView,
+    items,
+    idx: 0,
+    picked: null,
+    input: '',
+    checked: false,
+    isRight: false,
+    showHint: false,
+    correct: 0,
+    done: false
+  };
+  view = 'drill';
+  render();
+  scrollTo(0, 0);
+}
+
 function openVocabMod(mod) {
   curVocabMod = mod;
   if (mod === 'leiter') {
@@ -326,25 +474,29 @@ function render() {
 
   // 1. FOCUS MODE: GRAMMATIK DRILL
   if (view === 'drill' && sess) {
+    const closeTarget = sess.isVocabQuiz ? (sess.backView || 'vocab-group') : 'topic';
+    const topLabel = sess.isVocabQuiz ? sess.title : `${sess.topic.title} · Stufe ${sess.level}`;
     if (sess.done) {
       const pct = Math.round((sess.correct / sess.items.length) * 100);
       root.innerHTML = `
         <header class="top"><div class="top-in">
-          <button class="icon-btn" onclick="goView('topic')" aria-label="Schließen">✕</button>
+          <button class="icon-btn" onclick="goView('${closeTarget}')" aria-label="Schließen">✕</button>
           <div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>
           <span class="counter">${sess.items.length}/${sess.items.length}</span>
         </div></header>
         <main class="stage focus"><div class="inner">
-          <div class="label">${esc(sess.topic.title)} · Stufe ${sess.level}</div>
-          <h1 class="h1">Stufe abgeschlossen</h1>
+          <div class="label">${esc(topLabel)}</div>
+          <h1 class="h1">${sess.isVocabQuiz ? 'Übung abgeschlossen' : 'Stufe abgeschlossen'}</h1>
           <div class="stat-grid">
             <div class="stat-box"><div class="stat-num">${sess.correct}/${sess.items.length}</div><div class="meta">Richtig</div></div>
             <div class="stat-box"><div class="stat-num">${pct} %</div><div class="meta">Quote</div></div>
           </div>
-          ${Number(sess.level) < 5 && sess.topic.levels[String(Number(sess.level) + 1)]
-            ? `<button class="unit-card" onclick="startDrill('${sess.topic.id}',${Number(sess.level) + 1})"><div class="unit-head"><span class="unit-title">Weiter mit Stufe ${Number(sess.level) + 1}</span><span>→</span></div></button>` : ''}
+          ${sess.isVocabQuiz
+            ? `<button class="unit-card" onclick="startVocabQuiz('${sess.mod}','${String(sess.groupKey).replace(/'/g, "\\'")}')"><div class="unit-head"><span class="unit-title">Neue Runde starten</span><span>↻</span></div></button>`
+            : (Number(sess.level) < 5 && sess.topic.levels[String(Number(sess.level) + 1)]
+              ? `<button class="unit-card" onclick="startDrill('${sess.topic.id}',${Number(sess.level) + 1})"><div class="unit-head"><span class="unit-title">Weiter mit Stufe ${Number(sess.level) + 1}</span><span>→</span></div></button>` : '')}
         </div></main>
-        <div class="dock"><div class="dock-in"><button class="cta" onclick="goView('topic')">Zur Themenübersicht</button></div></div>`;
+        <div class="dock"><div class="dock-in"><button class="cta" onclick="goView('${closeTarget}')">Zurück</button></div></div>`;
       return;
     }
 
@@ -374,13 +526,13 @@ function render() {
 
     root.innerHTML = `
       <header class="top"><div class="top-in">
-        <button class="icon-btn" onclick="goView('topic')" aria-label="Abbrechen">✕</button>
+        <button class="icon-btn" onclick="goView('${closeTarget}')" aria-label="Abbrechen">✕</button>
         <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
         <span class="counter">${sess.idx + 1}/${sess.items.length}</span>
       </div></header>
       <main class="stage focus"><div class="inner">
-        <div class="label">${esc(sess.topic.title)} · Stufe ${sess.level}</div>
-        <div class="prompt-card">${q.prompt}</div>
+        <div class="label">${esc(topLabel)}</div>
+        <div class="prompt-card">${q.img ? `<img class="drill-img" src="${q.img}" alt="">` : ''}${q.prompt}</div>
         ${subQ ? `<h1 class="h1">${esc(subQ)}</h1>` : ''}
         ${body}
       </div></main>
@@ -476,16 +628,33 @@ function render() {
     return;
   }
 
-  // 4. VOCAB SUB-GROUPS (Kapitel / Themen / Funktionen)
   if (view === 'vocab-group') {
     const nav = renderChrome('vocab');
     let heading = '', listHtml = '';
     if (curVocabMod === 'ws') {
-      heading = 'Wortschatz C1 · Kapitel A–E';
-      listHtml = WS_CHAPTERS.map(ch => `<button class="unit-card" onclick="startGroupFlash('ws','${ch.id}')">
-        <div class="unit-head"><span class="unit-title">${esc(ch.title)}</span><span class="counter">${ch.words.length}</span></div>
-        <div class="meta">${esc(ch.sourceFile || 'Original-Kapitel')}</div>
-      </button>`).join('');
+      heading = 'Wortschatz C1 · Kapitel A–E & K';
+      const kapCards = WS_CHAPTERS.map(ch => {
+        const pack = WS_UEBUNGEN[ch.id];
+        const rec = db.vquiz?.[`ws:${ch.id}`];
+        return `<div class="unit-card static">
+          <div class="unit-head"><span class="unit-title">${esc(pack ? pack.title : ch.title)}</span><span class="counter">${rec ? `✓ ${rec.correct}/${rec.total}` : `${ch.words.length} Wörter`}</span></div>
+          ${pack ? `<div class="meta">${esc(pack.desc)}</div>` : ''}
+          <div class="unit-actions">
+            <button class="act-btn" onclick="startGroupFlash('ws','${ch.id}')">Karten (${ch.words.length})</button>
+            <button class="act-btn pri" onclick="startVocabQuiz('ws','${ch.id}')">Übung (${pack ? pack.items.length : 0}) →</button>
+          </div>
+        </div>`;
+      }).join('');
+      const packK = WS_UEBUNGEN['c1-kapitel-k-c1'];
+      const recK = db.vquiz?.['ws:c1-kapitel-k-c1'];
+      const cardK = packK ? `<div class="unit-card static">
+        <div class="unit-head"><span class="unit-title">${esc(packK.title)}</span><span class="counter">${recK ? `✓ ${recK.correct}/${recK.total}` : `${packK.items.length} Aufgaben`}</span></div>
+        <div class="meta">${esc(packK.desc)}</div>
+        <div class="unit-actions single">
+          <button class="act-btn pri" onclick="startVocabQuiz('ws','c1-kapitel-k-c1')">Übung (${packK.items.length}) →</button>
+        </div>
+      </div>` : '';
+      listHtml = kapCards + cardK;
     } else if (curVocabMod === 'rw') {
       heading = 'Redewendungen & Umgangssprache (539)';
       const rwTopics = window.DL_REDEWENDUNGEN_TOPICS || [];
@@ -493,29 +662,46 @@ function render() {
       listHtml = rwTopics.length
         ? rwTopics.map(t => {
             const cnt = rwAll.filter(x => x.topic === t.id).length;
-            return `<button class="unit-card" onclick="startGroupFlash('rw','${t.id}')">
-              <div class="unit-head"><span class="unit-title">${t.num}. ${esc(t.title)}</span><span class="counter">${cnt}</span></div>
-              <div class="meta">Mit Illustrationen · Deutsch-Lernen</div>
-            </button>`;
+            const rec = db.vquiz?.[`rw:${t.id}`];
+            return `<div class="unit-card static">
+              <div class="unit-head"><span class="unit-title">${t.num}. ${esc(t.title)}</span><span class="counter">${rec ? `✓ ${rec.correct}/${rec.total}` : `${cnt} Einträge`}</span></div>
+              <div class="meta">Mit Illustrationen, Erklärungen &amp; Kontextbeispielen</div>
+              <div class="unit-actions">
+                <button class="act-btn" onclick="startGroupFlash('rw','${t.id}')">Karten (${cnt})</button>
+                <button class="act-btn pri" onclick="startVocabQuiz('rw','${t.id}')">Übung (12) →</button>
+              </div>
+            </div>`;
           }).join('')
-        : `<div class="unit-card" style="cursor:default"><div class="unit-title">Daten werden geladen …</div><div class="meta">Benötigt Internetverbindung zu bbquang1409.github.io/Deutsch-Lernen.</div></div>`;
+        : `<div class="unit-card static"><div class="unit-title">Daten werden geladen …</div><div class="meta">Internetverbindung erforderlich.</div></div>`;
     } else if (curVocabMod === 'umg') {
       heading = 'Umgangssprache → Gehoben';
       const themes = [...new Set(UMGANG.map(x => x.theme))];
       listHtml = themes.map(th => {
         const cnt = UMGANG.filter(x => x.theme === th).length;
-        return `<button class="unit-card" onclick="startGroupFlash('umg','${th.replace(/'/g, "\\'")}')">
-          <div class="unit-head"><span class="unit-title">${esc(th)}</span><span class="counter">${cnt} Paare</span></div>
-        </button>`;
+        const safeTh = th.replace(/'/g, "\\'");
+        const rec = db.vquiz?.[`umg:${th}`];
+        return `<div class="unit-card static">
+          <div class="unit-head"><span class="unit-title">${esc(th)}</span><span class="counter">${rec ? `✓ ${rec.correct}/${rec.total}` : `${cnt} Paare`}</span></div>
+          <div class="unit-actions">
+            <button class="act-btn" onclick="startGroupFlash('umg','${safeTh}')">Karten (${cnt})</button>
+            <button class="act-btn pri" onclick="startVocabQuiz('umg','${safeTh}')">Übung →</button>
+          </div>
+        </div>`;
       }).join('');
     } else if (curVocabMod === 'rede') {
       heading = 'Redemittel für Diskussionen';
       const funcs = [...new Set(REDEMITTEL.map(x => x.func))];
       listHtml = funcs.map(fn => {
         const cnt = REDEMITTEL.filter(x => x.func === fn).length;
-        return `<button class="unit-card" onclick="startGroupFlash('rede','${fn.replace(/'/g, "\\'")}')">
-          <div class="unit-head"><span class="unit-title">${esc(fn)}</span><span class="counter">${cnt}</span></div>
-        </button>`;
+        const safeFn = fn.replace(/'/g, "\\'");
+        const rec = db.vquiz?.[`rede:${fn}`];
+        return `<div class="unit-card static">
+          <div class="unit-head"><span class="unit-title">${esc(fn)}</span><span class="counter">${rec ? `✓ ${rec.correct}/${rec.total}` : `${cnt} Phrasen`}</span></div>
+          <div class="unit-actions">
+            <button class="act-btn" onclick="startGroupFlash('rede','${safeFn}')">Karten (${cnt})</button>
+            <button class="act-btn pri" onclick="startVocabQuiz('rede','${safeFn}')">Übung →</button>
+          </div>
+        </div>`;
       }).join('');
     }
 
@@ -548,21 +734,30 @@ function render() {
       </div>`;
   } else if (view === 'vocab') {
     const wsTotal = WS_CHAPTERS.reduce((s, c) => s + c.words.length, 0);
+    const wsExTotal = Object.values(WS_UEBUNGEN).reduce((s, p) => s + (p.items?.length || 0), 0);
     const rwCount = (window.DL_REDEWENDUNGEN || []).length || 539;
     const mods = [
-      ['ws', 'Wortschatz C1 · Kapitel A–E', `Original-Wortschatz aus den Kapiteln · ${wsTotal} Wörter`, `${WS_CHAPTERS.length} Kapitel`],
-      ['rw', 'Redewendungen & Umgangssprache', `Original-Sammlung mit ${rwCount} Illustrationen (Deutsch-Lernen)`, `${rwCount} Bilder`],
-      ['umg', 'Umgangssprache → Gehoben', 'Alltagsdeutsch in formelles C1-Deutsch umwandeln', `${UMGANG.length} Paare`],
-      ['leiter', 'Wortschatz-Leiter (B1 → B2 → C1)', 'Ausdrucksweise gezielt auf C1-Niveau heben', `${LEITER.length} Stufen`],
-      ['rede', 'Redemittel für Diskussionen', 'Strukturierte Wendungen für mündliche Prüfungen', `${REDEMITTEL.length} Phrasen`]
+      ['ws', 'Wortschatz C1 · Kapitel A–E & K', `${wsTotal} Wörter · ${wsExTotal} Übungen (Kollokationen, Redewendungen & Wortbildung)`, '6 Kapitel'],
+      ['rw', 'Redewendungen & Umgangssprache', `${rwCount} Wendungen mit Illustrationen, Erklärungen & Übungen`, '9 Themen'],
+      ['umg', 'Umgangssprache → Gehoben', 'Alltagsdeutsch in formelles C1-Deutsch umwandeln (Karten & Übung)', `${UMGANG.length} Paare`],
+      ['rede', 'Redemittel für Diskussionen', 'Strukturierte Wendungen für mündliche Prüfungen (Karten & Übung)', `${REDEMITTEL.length} Phrasen`]
     ];
+    const recLt = db.vquiz?.['leiter:all'];
     mainHtml = `
-      <div class="label">Wortschatz &amp; Ausdruck · Original-Quellen</div>
+      <div class="label">Wortschatz &amp; Ausdruck · C1</div>
       <div class="unit-list">
         ${mods.map(([id, t, sub, cnt]) => `<button class="unit-card" onclick="openVocabMod('${id}')">
           <div class="unit-head"><span class="unit-title">${t}</span><span class="counter">${cnt}</span></div>
           <div class="meta">${sub}</div>
         </button>`).join('')}
+        <div class="unit-card static">
+          <div class="unit-head"><span class="unit-title">Wortschatz-Leiter (B1 → B2 → C1)</span><span class="counter">${recLt ? `✓ ${recLt.correct}/${recLt.total}` : `${LEITER.length} Stufen`}</span></div>
+          <div class="meta">Ausdrucksweise gezielt auf C1-Niveau heben</div>
+          <div class="unit-actions">
+            <button class="act-btn" onclick="openVocabMod('leiter')">Karten (${LEITER.length})</button>
+            <button class="act-btn pri" onclick="startVocabQuiz('leiter','all')">Übung (12) →</button>
+          </div>
+        </div>
       </div>`;
   } else {
     const gDone = Object.keys(db.gram).length;

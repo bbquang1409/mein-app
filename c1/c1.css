@@ -214,6 +214,45 @@
   background: var(--brand);
   border-radius: 99px;
 }
+.unit-card.static {
+  cursor: default;
+}
+.unit-card.static:hover { border-color: var(--border); }
+.unit-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+.unit-actions.single { grid-template-columns: 1fr; }
+.act-btn {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--brand);
+  font: 700 13.5px/1 inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.act-btn.pri {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+.act-btn:active { transform: scale(0.98); }
+.drill-img {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  background: var(--bg);
+  display: block;
+}
 
 /* Exercise prompt card */
 .prompt-card {
