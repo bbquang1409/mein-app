@@ -396,7 +396,7 @@
             </div>
             <div>
               <h2>Methodik &amp; Didaktik</h2>
-              <div class="tile-stat" id="mStat">0 / 126 Einheiten · 0 / 18 Audio</div>
+              <div class="tile-stat" id="mStat">0 / 126 Einheiten</div>
             </div>
             <div>
               <div class="prog-meta"><span id="mNext">Einheit 01</span><span id="mPct">0 %</span></div>
@@ -453,10 +453,9 @@
     function renderMethodikStats(db) {
       const logs = db?.logs || {};
       const done = Object.values(logs).filter(x => x && x.done).length;
-      const heard = Object.values(logs).filter(x => x && x.ev && x.ev.heard).length;
       const cur = (Number.isInteger(db?.i) ? db.i : 0) + 1;
       const pct = Math.round((done / 126) * 100);
-      document.getElementById('mStat').textContent = `${done} / 126 Einheiten · ${heard} / 18 Audio`;
+      document.getElementById('mStat').textContent = `${done} / 126 Einheiten`;
       document.getElementById('mNext').textContent = `Einheit ${String(cur).padStart(2, '0')}`;
       document.getElementById('mPct').textContent = `${pct} %`;
       document.getElementById('mBar').style.width = `${Math.max(pct, done ? 4 : 0)}%`;

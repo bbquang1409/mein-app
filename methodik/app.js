@@ -1,12 +1,10 @@
-// Mein App · Methodik v4 (Approved UI: 15px default, 3 bottom tabs, 3-step Focus Mode)
 const WEEKS = window.METHODIK_WEEKS;
 const DAYS = window.METHODIK_DAYS;
 const REFS = window.METHODIK_REFS;
 const QUIZ = window.METHODIK_QUIZ;
 const KOFFER = window.METHODIK_KOFFER;
-const TRACKS = window.METHODIK_TRACKS;
 const PILOTS = window.METHODIK_PILOTS || {};
-const TOTAL_DAYS = WEEKS.length * 7; // 126
+const TOTAL_DAYS = WEEKS.length * 7;
 
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'methodik-quang-v3'; // Giữ nguyên key để tương thích tiến độ cũ & Firestore
@@ -25,20 +23,15 @@ function sanitizeLogs(obj) {
 }
 
 let db = { i: 0, logs: {}, lehr: {}, updatedAt: 0 };
-let tab = 'home';       // home | listen | library | lesson
-let libSub = 'path';    // path | koffer | settings
-let step = 0;           // 0 | 1 | 2 (3 bước trong 1 buổi học)
-let path = 0;           // 0 | 1 (đối chiếu 2 trạng thái)
+let tab = 'home';
+let libSub = 'path';
+let step = 0;
+let path = 0;
 let fontSize = 15;
 
-// Cloud sync state
 let cloudState = { user: null, status: 'idle', message: '', supported: true };
 let cloudPullDoneForUid = null;
 let isApplyingRemote = false;
-
-// Audio / Sleep state
-let audioWeek = 0, audioRate = 0.88, autoNext = true, sleepMinutes = 0, sleepEndAt = 0;
-let speakingSeg = -1, isSpeaking = false, mp3Src = '', ttsSeq = 0;
 
 // Load saved progress
 try {
@@ -63,12 +56,6 @@ function applyTheme(t) {
 }
 function toggleTheme() {
   applyTheme(document.documentElement.dataset.theme === 'night' ? 'day' : 'night');
-  const p = $('mpPlayer');
-  if (tab === 'listen' && p && !p.paused) {
-    const btn = $('themeListenBtn');
-    if (btn) btn.textContent = document.documentElement.dataset.theme === 'night' ? '☀' : '☾';
-    return;
-  }
   render();
 }
 function applyFont(px) {
@@ -149,12 +136,9 @@ function bindCloud() {
       else if (Object.keys(db.logs || {}).length > 0) await window.MEIN_CLOUD.pushNow('methodik', db);
     }
     if (!st.user) cloudPullDoneForUid = null;
-    // Do NOT destroy active MP3 playback or steal focus while typing in Lehrskizze
     const activeEl = document.activeElement;
     const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
-    const mp = $('mpPlayer');
-    const isPlayingMp3 = mp && !mp.paused;
-    if (isTyping || isPlayingMp3) {
+    if (isTyping) {
       const pill = $('cloudPill');
       if (pill) pill.textContent = st.user ? `☁ ${st.user.displayName ? st.user.displayName.split(' ').slice(-1)[0] : 'Google'} ✓` : '☁ Đồng bộ';
       return;
@@ -170,21 +154,13 @@ function openLesson(idx) {
   db.i = idx;
   step = 0;
   path = 0;
-  audioWeek = Math.floor(idx / 7);
   tab = 'lesson';
   save(true);
   render();
   scrollTo(0, 0);
 }
-function openListen(wIdx) {
-  audioWeek = wIdx;
-  tab = 'listen';
-  render();
-  scrollTo(0, 0);
-}
 function goTab(t) {
   tab = t;
-  if (t === 'listen') audioWeek = Math.floor(db.i / 7);
   render();
   scrollTo(0, 0);
 }
@@ -341,111 +317,6 @@ function parkSvg(mode) {
     <circle cx="${e[0]}" cy="${e[1]}" r="9" fill="#f59e0b" stroke="#ffffff" stroke-width="3"/>
   </svg>`;
 }
-
-// Audio / Sleep Player
-function updateListenChipsInPlace() {
-  document.querySelectorAll('[data-sleep]').forEach(b => b.classList.toggle('on', Number(b.dataset.sleep) === sleepMinutes));
-  document.querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', Number(b.dataset.rate) === audioRate));
-}
-function setSleepTimer(m) {
-  sleepMinutes = Number(m);
-  sleepEndAt = sleepMinutes > 0 ? Date.now() + sleepMinutes * 60000 : 0;
-  const p = $('mpPlayer');
-  if (tab === 'listen' && p && !p.paused) { updateListenChipsInPlace(); return; }
-  render();
-}
-function setAudioRate(r) {
-  audioRate = Number(r);
-  const p = $('mpPlayer');
-  if (p) p.playbackRate = audioRate;
-  if (tab === 'listen' && p && !p.paused) { updateListenChipsInPlace(); return; }
-  render();
-}
-function stopRead() {
-  ttsSeq++;
-  isSpeaking = false; speakingSeg = -1;
-  window.speechSynthesis?.cancel();
-  if ($('soundMsg')) $('soundMsg').textContent = 'Đã dừng phát.';
-  document.querySelectorAll('.script-seg').forEach(el => el.classList.remove('speaking'));
-}
-function readVoice(w = audioWeek) {
-  stopRead();
-  const mySeq = ttsSeq;
-  const p = $('mpPlayer'); if (p) p.pause();
-  const api = window.speechSynthesis;
-  const voices = api?.getVoices() || [];
-  const pick = lang => voices.find(v => v.lang.toLowerCase().startsWith(lang));
-  const vVi = pick('vi'), vDe = pick('de');
-  if (!vVi || !vDe) {
-    if ($('soundMsg')) $('soundMsg').textContent = 'Thiết bị thiếu giọng Việt/Đức. Hãy mở bằng Edge hoặc dùng tệp Methodik-VI-DE.mp3.';
-    return;
-  }
-  audioWeek = w;
-  isSpeaking = true;
-  // Chỉ ghi nhận bằng chứng "Đã nghe" cho buổi đầu của tuần, không tự đánh dấu hoàn thành
-  const l = log(w * 7);
-  l.ev ??= {}; l.ev.heard = true; save();
-  render();
-
-  const segs = TRACKS[w] || [];
-  let idx = 0;
-  const next = () => {
-    if (!isSpeaking || mySeq !== ttsSeq) return;
-    if (idx >= segs.length) {
-      speakingSeg = -1;
-      if (autoNext && audioWeek + 1 < WEEKS.length && sleepMinutes !== -1) {
-        audioWeek++;
-        render();
-        setTimeout(() => { if (mySeq === ttsSeq) readVoice(audioWeek); }, 1200);
-      } else {
-        isSpeaking = false;
-        render();
-      }
-      return;
-    }
-    speakingSeg = idx;
-    document.querySelectorAll('.script-seg').forEach((el, j) => el.classList.toggle('speaking', j === idx));
-    const [lang, text] = segs[idx];
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = lang === 'de' ? vDe : vVi;
-    u.lang = u.voice.lang;
-    u.rate = lang === 'de' ? Math.max(0.75, audioRate - 0.05) : audioRate;
-    u.onend = () => { if (mySeq !== ttsSeq) return; idx++; setTimeout(next, lang === 'de' ? 900 : 450); };
-    u.onerror = () => { if (mySeq !== ttsSeq) return; isSpeaking = false; render(); };
-    api.speak(u);
-  };
-  next();
-}
-function playMp3(w = audioWeek) {
-  stopRead();
-  const p = $('mpPlayer'); if (!p) return;
-  if (!p.getAttribute('src')) p.src = mp3Src || 'Methodik-VI-DE.mp3';
-  p.playbackRate = audioRate;
-  const cue = window.cues?.[w];
-  if (cue != null) p.currentTime = cue;
-  p.play().then(() => {
-    const l = log(w * 7); l.ev ??= {}; l.ev.heard = true; save();
-    if ($('soundMsg')) $('soundMsg').textContent = `Đang phát MP3 · Tuần ${pad(w + 1)}`;
-  }).catch(() => {
-    if ($('soundMsg')) $('soundMsg').textContent = 'Chưa thấy tệp Methodik-VI-DE.mp3. Chạy Tao-MP3.cmd hoặc chọn tệp MP3 bên dưới.';
-  });
-}
-function loadMp3(el) {
-  if (!el.files?.[0]) return;
-  if (mp3Src) URL.revokeObjectURL(mp3Src);
-  mp3Src = URL.createObjectURL(el.files[0]);
-  render();
-}
-setInterval(() => {
-  if (sleepEndAt > 0 && Date.now() >= sleepEndAt) {
-    sleepEndAt = 0;
-    sleepMinutes = 0;
-    stopRead();
-    const p = $('mpPlayer'); if (p) p.pause();
-    if (tab === 'listen') render();
-  }
-}, 2000);
-window.speechSynthesis?.getVoices();
 
 // Lehrskizze & Backup
 function setLehr(k, v) { db.lehr ??= {}; db.lehr[k] = v; save(); }
@@ -708,12 +579,11 @@ function renderStandardStep(i, w, d, l) {
 
 const NAV_SVG = {
   home: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-  listen: '<svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
   library: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'
 };
 
 function renderNavBar(active) {
-  const items = [['home', NAV_SVG.home, 'Học'], ['listen', NAV_SVG.listen, 'Nghe'], ['library', NAV_SVG.library, 'Thư viện']];
+  const items = [['home', NAV_SVG.home, 'Học'], ['library', NAV_SVG.library, 'Thư viện']];
   const isAuth = !!(cloudState && cloudState.user);
   return {
     top: `<header class="app-top"><div class="app-top-in">
@@ -744,7 +614,6 @@ function render() {
         <button class="icon-btn" onclick="goTab('home')" aria-label="Thoát buổi học">✕</button>
         <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
         <span class="step-num">${step + 1}/3</span>
-        <button class="icon-btn" onclick="openListen(${Math.floor(i / 7)})" aria-label="Nghe audio">♫</button>
       </div></header>
       <main class="stage in-lesson"><div class="stage-inner">${res.html}</div></main>
       <div class="dock"><div class="dock-in">
@@ -773,37 +642,7 @@ function render() {
         <button class="pilot-tile" onclick="openLesson(4)"><span class="ptag">BUỔI 05</span><strong>Diễn tập 2 lượt</strong><span>Hộp &amp; đồng xu</span></button>
         <button class="pilot-tile" onclick="openLesson(111)"><span class="ptag">BUỔI 112</span><strong>Ngữ âm 5 phút</strong><span>Laute(r) bitte!</span></button>
         <button class="pilot-tile" onclick="openLesson(125)"><span class="ptag">BUỔI 126</span><strong>Giáo án 60′</strong><span>Rút gọn giờ</span></button>
-      </div>
-      <button class="row-item" style="background:var(--subtle);border:1px solid var(--border);border-radius:14px;padding:12px 14px" onclick="openListen(${Math.floor(i / 7)})"><div><strong>Audio · 18 chương MP3</strong><span class="muted">21,8 phút</span></div><strong style="color:var(--brand)">▶</strong></button>`;
-  } else if (tab === 'listen') {
-    const wk = WEEKS[audioWeek], segs = TRACKS[audioWeek] || [];
-    mainHtml = `
-      <div class="kicker">Tuần ${pad(audioWeek + 1)} / ${WEEKS.length} · Podcast song ngữ Việt – Đức</div>
-      <h1 class="title">${wk.title}</h1>
-      <p class="muted" style="margin-bottom:14px">Nghe thụ động chỉ ghi nhận “Đã nghe”, không tự đánh dấu hoàn thành bài tập.</p>
-      <div style="display:flex;gap:8px;margin-bottom:14px">
-        <button class="cta-main" onclick="${isSpeaking ? 'stopRead();render()' : `readVoice(${audioWeek})`}">${isSpeaking ? '■ Dừng đọc' : '▶ Nghe chương này'}</button>
-        <button class="top-pill" style="height:48px" onclick="playMp3(${audioWeek})">♫ MP3</button>
-        <button id="themeListenBtn" class="top-pill" style="height:48px" onclick="toggleTheme()">${document.documentElement.dataset.theme === 'night' ? '☀' : '☾'}</button>
-      </div>
-      <div id="soundMsg" class="muted" role="status" style="margin-bottom:10px">${isSpeaking ? `Đang phát Tuần ${pad(audioWeek + 1)} (${audioRate}×)…` : 'Sẵn sàng. Dùng tệp MP3 (Tao-MP3.cmd) để nghe nền khi khóa màn hình.'}</div>
-
-      <div class="kicker">Hẹn giờ tắt &amp; Tốc độ</div>
-      <div class="chip-row" style="margin-bottom:14px">
-        ${[[-1, 'Hết chương'], [15, '15 phút'], [30, '30 phút'], [0, 'Không hẹn']].map(([m, lbl]) => `<button class="chip ${sleepMinutes === m ? 'on' : ''}" data-sleep="${m}" onclick="setSleepTimer(${m})">${lbl}</button>`).join('')}
-        ${[0.82, 0.88, 0.96].map(r => `<button class="chip ${audioRate === r ? 'on' : ''}" data-rate="${r}" onclick="setAudioRate(${r})">${r}×</button>`).join('')}
-      </div>
-
-      <audio controls id="mpPlayer" style="width:100%;margin:4px 0 8px" ${mp3Src ? `src="${mp3Src}"` : ''}></audio>
-      <details class="more-box"><summary>Chọn tệp MP3 từ máy</summary><input type="file" accept="audio/*" onchange="loadMp3(this)"></details>
-
-      <details class="more-box" open><summary>Lời bài nghe Tuần ${pad(audioWeek + 1)}</summary>
-        ${segs.map(([lang, txt], idx) => `<div class="script-seg ${lang} ${speakingSeg === idx ? 'speaking' : ''}" lang="${lang}">${esc(txt)}</div>`).join('')}
-      </details>
-
-      <hr class="divider">
-      <div class="kicker">Chọn chương (18 tuần)</div>
-      <div class="chip-row">${WEEKS.map((wkItem, j) => `<button class="chip ${j === audioWeek ? 'on' : ''}" onclick="audioWeek=${j};stopRead();render()">${pad(j + 1)}. ${wkItem.title}</button>`).join('')}</div>`;
+      </div>`;
   } else {
     // THƯ VIỆN (3 mục: Lộ trình · Khung mẫu · Sổ tay & Cài đặt)
     let subHtml = '';
