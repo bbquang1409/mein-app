@@ -172,21 +172,24 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border-radius: 20px;
-      padding: 18px;
+      border-radius: 18px;
+      padding: 16px 18px;
       text-decoration: none;
-      color: #ffffff;
-      gap: 12px;
+      gap: 10px;
       transition: transform 140ms var(--ease-out-expo);
     }
     .app-tile:active { transform: scale(0.985); }
     .app-tile.methodik {
-      background: var(--grad-hero);
-      box-shadow: 0 10px 24px -10px rgba(19, 74, 48, 0.45);
+      background: linear-gradient(135deg, #1b6340 0%, #247d52 55%, #349c69 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 24px -10px rgba(27, 99, 64, 0.4);
     }
     .app-tile.c1 {
-      background: var(--grad-c1);
-      box-shadow: 0 10px 24px -10px rgba(33, 82, 38, 0.45);
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-left: 5px solid #2e8b57;
+      box-shadow: var(--shadow-sm);
     }
     .tile-top {
       display: flex;
@@ -199,8 +202,12 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.2);
       color: #ecfdf5;
+    }
+    .app-tile.c1 .tile-pill {
+      background: var(--subtle);
+      color: var(--brand);
     }
     .tile-arrow {
       width: 32px;
@@ -212,32 +219,25 @@
       font-size: 16px;
       font-weight: 700;
     }
+    .app-tile.c1 .tile-arrow {
+      background: var(--subtle);
+      color: var(--brand);
+    }
     .app-tile h2 {
       font-family: var(--font-display);
-      font-size: 21px;
-      line-height: 1.18;
+      font-size: 20px;
+      line-height: 1.2;
       letter-spacing: -0.02em;
-      margin: 0 0 10px;
+      margin: 0 0 4px;
     }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .kpi {
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 8px 10px;
-    }
-    .kpi b {
-      display: block;
-      font-family: var(--font-display);
-      font-size: 16.5px;
+    .tile-stat {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
       font-variant-numeric: tabular-nums;
     }
-    .kpi span {
-      font-size: 11.5px;
-      color: rgba(255, 255, 255, 0.86);
+    .app-tile.c1 .tile-stat {
+      color: var(--ink2);
     }
     .prog-meta {
       display: flex;
@@ -248,11 +248,17 @@
       margin-bottom: 5px;
       font-variant-numeric: tabular-nums;
     }
+    .app-tile.c1 .prog-meta {
+      color: var(--ink2);
+    }
     .prog-bar {
       height: 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.24);
       overflow: hidden;
+    }
+    .app-tile.c1 .prog-bar {
+      background: var(--subtle);
     }
     .prog-bar i {
       display: block;
@@ -260,6 +266,9 @@
       background: #ffffff;
       border-radius: 999px;
       transition: width 260ms var(--ease-out-expo);
+    }
+    .app-tile.c1 .prog-bar i {
+      background: #2e8b57;
     }
 
     .app-footer {
@@ -387,10 +396,7 @@
             </div>
             <div>
               <h2>Methodik &amp; Didaktik</h2>
-              <div class="kpi-grid">
-                <div class="kpi"><b id="mDone">0 / 126</b><span>Einheiten fertig</span></div>
-                <div class="kpi"><b id="mAudio">0 / 18</b><span>Audio gehört</span></div>
-              </div>
+              <div class="tile-stat" id="mStat">0 / 126 Einheiten · 0 / 18 Audio</div>
             </div>
             <div>
               <div class="prog-meta"><span id="mNext">Einheit 01</span><span id="mPct">0 %</span></div>
@@ -405,10 +411,7 @@
             </div>
             <div>
               <h2>Deutsch C1</h2>
-              <div class="kpi-grid">
-                <div class="kpi"><b id="c1Stufen">0 / 90</b><span>Stufen gelöst</span></div>
-                <div class="kpi"><b id="c1Karten">0 / 996</b><span>Karten gelernt</span></div>
-              </div>
+              <div class="tile-stat" id="c1Stat">0 / 90 Stufen · 0 / 996 Karten</div>
             </div>
             <div>
               <div class="prog-meta"><span id="c1Due">18 Themen · 1.015 Aufgaben</span><span id="c1Pct">0 %</span></div>
@@ -453,8 +456,7 @@
       const heard = Object.values(logs).filter(x => x && x.ev && x.ev.heard).length;
       const cur = (Number.isInteger(db?.i) ? db.i : 0) + 1;
       const pct = Math.round((done / 126) * 100);
-      document.getElementById('mDone').textContent = `${done} / 126`;
-      document.getElementById('mAudio').textContent = `${heard} / 18`;
+      document.getElementById('mStat').textContent = `${done} / 126 Einheiten · ${heard} / 18 Audio`;
       document.getElementById('mNext').textContent = `Einheit ${String(cur).padStart(2, '0')}`;
       document.getElementById('mPct').textContent = `${pct} %`;
       document.getElementById('mBar').style.width = `${Math.max(pct, done ? 4 : 0)}%`;
@@ -466,8 +468,7 @@
       const stufen = Object.values(gram).filter(x => x && x.total && x.correct / x.total >= 0.7).length;
       const learned = Object.values(cards).filter(x => x && (x.box || 1) >= 2).length;
       const pct = Math.round((stufen / 90) * 100);
-      document.getElementById('c1Stufen').textContent = `${stufen} / 90`;
-      document.getElementById('c1Karten').textContent = `${learned} / 996`;
+      document.getElementById('c1Stat').textContent = `${stufen} / 90 Stufen · ${learned} / 996 Karten`;
       document.getElementById('c1Pct').textContent = `${pct} %`;
       document.getElementById('c1Bar').style.width = `${Math.max(pct, stufen ? 4 : 0)}%`;
       updateAnCard();
