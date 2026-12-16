@@ -70,6 +70,20 @@
 }
 .cloud-mini i { width: 7px; height: 7px; border-radius: 999px; background: #94a3b8; display: block; }
 .cloud-mini i.on { background: #16a34a; }
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  background: var(--subtle);
+  color: var(--brand);
+  font: 800 12px/1 var(--font-sans);
+  padding: 0 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 34px;
+  letter-spacing: 0.02em;
+}
+.lang-toggle:active { transform: scale(0.96); }
 .pilot-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

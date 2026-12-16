@@ -540,6 +540,7 @@ function render() {
         ${sess.checked ? `<div class="dock-msg">${sess.isRight ? '✓ Richtig' : 'Nicht ganz'}${q.type === 'fill' && !sess.isRight ? ` — Lösung: ${esc(q.answer)}` : ''}${q.hint ? ` · ${esc(q.hint)}` : ''}</div>` : ''}
         ${dockBtn}
       </div></div>`;
+    window.INLINE_GLOSS?.enhance(root.querySelector('.prompt-card'));
     return;
   }
 

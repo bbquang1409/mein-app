@@ -1,15 +1,30 @@
-const WEEKS = window.METHODIK_WEEKS;
-const DAYS = window.METHODIK_DAYS;
-const REFS = window.METHODIK_REFS;
 const QUIZ = window.METHODIK_QUIZ;
-const KOFFER = window.METHODIK_KOFFER;
-const PILOTS = window.METHODIK_PILOTS || {};
-const TOTAL_DAYS = WEEKS.length * 7;
+const TOTAL_DAYS = window.METHODIK_WEEKS.length * 7;
 
 const $ = id => document.getElementById(id);
-const STORAGE_KEY = 'methodik-quang-v3'; // Giữ nguyên key để tương thích tiến độ cũ & Firestore
+const STORAGE_KEY = 'methodik-quang-v3';
 const THEME_KEY = 'methodik-theme-v3';
 const FONT_KEY = 'methodik-font-v4';
+const LANG_KEY = 'methodik-lang-v1';
+let lang = 'de';
+try {
+  const savedLang = localStorage.getItem(LANG_KEY);
+  if (savedLang === 'vi' || savedLang === 'de') lang = savedLang;
+} catch {}
+const L = (de, vi) => (lang === 'de' ? de : vi);
+const getWeeks = () => (lang === 'de' && window.METHODIK_WEEKS_DE ? window.METHODIK_WEEKS_DE : window.METHODIK_WEEKS);
+const getDays = () => (lang === 'de' && window.METHODIK_DAYS_DE ? window.METHODIK_DAYS_DE : window.METHODIK_DAYS);
+const getRefs = () => (lang === 'de' && window.METHODIK_REFS_DE ? window.METHODIK_REFS_DE : window.METHODIK_REFS);
+const getKoffer = () => (lang === 'de' && window.METHODIK_KOFFER_DE ? window.METHODIK_KOFFER_DE : window.METHODIK_KOFFER);
+const getPilots = () => (lang === 'de' && window.METHODIK_PILOTS_DE ? window.METHODIK_PILOTS_DE : (window.METHODIK_PILOTS || {}));
+function toggleLang() {
+  lang = lang === 'de' ? 'vi' : 'de';
+  try { localStorage.setItem(LANG_KEY, lang); } catch {}
+  document.documentElement.lang = lang;
+  window.INLINE_GLOSS?.hide();
+  render();
+}
+document.documentElement.lang = lang;
 const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const pad = x => String(x).padStart(2, '0');
 function sanitizeLogs(obj) {
@@ -171,11 +186,11 @@ function goStep(s) {
 }
 function finishLesson() {
   const curIdx = db.i;
-  const wk = WEEKS[Math.floor(curIdx / 7)];
+  const wk = getWeeks()[Math.floor(curIdx / 7)];
   const l = log();
-  l.done = l.done || new Date().toLocaleDateString('vi-VN');
+  l.done = l.done || new Date().toLocaleDateString(lang === 'de' ? 'de-DE' : 'vi-VN');
   if (window.AN_COACH && wk) {
-    const sc = PILOTS[curIdx] ? 3 : qScore(curIdx, l);
+    const sc = getPilots()[curIdx] ? 3 : qScore(curIdx, l);
     window.AN_COACH.recordResult({
       key: 'meth:' + curIdx,
       app: 'methodik',
@@ -217,7 +232,7 @@ function pickQuiz(m, v) {
     window.AN_COACH.recordMistake({
       app: 'methodik',
       topicId: 'day-' + db.i,
-      topicTitle: `Einheit ${pad(db.i + 1)} · ${WEEKS[Math.floor(db.i / 7)].title}`,
+      topicTitle: `Einheit ${pad(db.i + 1)} · ${getWeeks()[Math.floor(db.i / 7)].title}`,
       href: `methodik/index.html?day=${db.i}`,
       q: q[0],
       correct: q[1],
@@ -285,7 +300,7 @@ function pilotPf(id, st) {
   save(); render();
 }
 function loadSamplePlan() {
-  const sp = PILOTS[125]?.samplePlan;
+  const sp = getPilots()[125]?.samplePlan;
   if (!sp) return;
   db.lehr = {
     topic: sp.topic, level: 'A1 · 90 phút', goal: sp.goal,
@@ -345,7 +360,7 @@ function exportBackup(isJson) {
     return;
   }
   const md = '# Sổ tay Methodik · Quang\n\n' + entries().map(([j, x]) => {
-    const idx = +j, wk = WEEKS[Math.floor(idx / 7)], dy = DAYS[idx % 7], ev = x.ev || {};
+    const idx = +j, wk = getWeeks()[Math.floor(idx / 7)], dy = getDays()[idx % 7], ev = x.ev || {};
     if (!wk || !dy) return '';
     const evs = [ev.heard && 'Đã nghe', ev.recognized && 'Đã nhận diện', ev.rehearsed && 'Đã diễn tập', ev.classroom && 'Đã thử trên lớp'].filter(Boolean);
     return `## Buổi ${pad(idx + 1)} · ${wk.title} (${dy[0]})\n- Trạng thái: ${x.done || 'Đang học'}${evs.length ? ' · ' + evs.join(', ') : ''}\n${x.work ? '\n' + x.work : ''}`;
@@ -368,19 +383,19 @@ async function restoreBackup(el) {
 function renderEvidenceChips(l) {
   const ev = l.ev || {};
   const list = [
-    ['recognized', 'Đã nhận diện'],
-    ['rehearsed', 'Đã diễn tập'],
-    ['classroom', 'Đã thử trên lớp']
+    ['recognized', L('Erkannt', 'Đã nhận diện')],
+    ['rehearsed', L('Geprobt', 'Đã diễn tập')],
+    ['classroom', L('Im Kurs erprobt', 'Đã thử trên lớp')]
   ];
-  return `<div class="subhead">Ghi nhận bằng chứng thực tế</div>
-    <p class="muted">Chỉ đánh dấu “Đã thử trên lớp” khi Quang đã dạy thật và quan sát phản ứng học viên:</p>
+  return `<div class="subhead">${L('Praxisnachweis festhalten', 'Ghi nhận bằng chứng thực tế')}</div>
+    <p class="muted">${L('Markiere „Im Kurs erprobt“ erst, wenn du die Technik wirklich im Unterricht getestet hast:', 'Chỉ đánh dấu “Đã thử trên lớp” khi Quang đã dạy thật và quan sát phản ứng học viên:')}</p>
     <div class="chip-row">${list.map(([k, lbl]) =>
       `<button class="chip ${ev[k] ? 'good' : ''}" onclick="toggleEv('${k}')">${ev[k] ? '☑ ' : '☐ '}${lbl}</button>`
     ).join('')}</div>`;
 }
 
-// Render 3 bước cho 4 buổi mẫu chiều sâu (01, 05, 112, 126)
 function renderPilotStep(i, l) {
+  const PILOTS = getPilots();
   const cfg = PILOTS[i], p = l.p || {};
   let html = '', canNext = true;
 
@@ -388,21 +403,21 @@ function renderPilotStep(i, l) {
     if (step === 0) {
       canNext = Boolean(p.choice);
       const chosen = cfg.options.find(o => o.key === p.choice);
-      html = `<div class="kicker">Bước 1 / 3 · Tình huống &amp; Chẩn đoán (Buổi 01)</div>
+      html = `<div class="kicker">${L('Schritt 1 / 3 · Situation & Diagnose (Einheit 01)', 'Bước 1 / 3 · Tình huống & Chẩn đoán (Buổi 01)')}</div>
         <div class="seg" style="margin-bottom:10px">
-          <button class="${path === 0 ? 'on' : ''}" onclick="path=0;render()">Cảnh 1 · Trong vùng</button>
-          <button class="${path === 1 ? 'on' : ''}" onclick="path=1;render()">Cảnh 2 · Qua cổng vào</button>
+          <button class="${path === 0 ? 'on' : ''}" onclick="path=0;render()">${L('Szene 1 · Im Park', 'Cảnh 1 · Trong vùng')}</button>
+          <button class="${path === 1 ? 'on' : ''}" onclick="path=1;render()">${L('Szene 2 · Durch das Tor', 'Cảnh 2 · Qua cổng vào')}</button>
         </div>
         ${parkSvg(path)}
         <div class="quote-box" style="margin-top:12px">${cfg.situation}</div>
         <h1 class="title">${cfg.prompt}</h1>
         <div class="opt-list">${cfg.options.map(o => `<button class="opt-btn ${p.choice === o.key ? o.quality : ''}" onclick="pilotSet('choice','${o.key}')"><span class="opt-key">${o.key}.</span><span>${o.text}</span></button>`).join('')}</div>
-        ${chosen ? `<div class="fb-card ${chosen.quality}"><strong>Phân tích ${chosen.key}:</strong> ${chosen.feedback}<br><strong>Bước tiếp:</strong> ${chosen.next}</div>` : ''}`;
+        ${chosen ? `<div class="fb-card ${chosen.quality}"><strong>${L('Analyse', 'Phân tích')} ${chosen.key}:</strong> ${chosen.feedback}<br><strong>${L('Nächster Schritt', 'Bước tiếp')}:</strong> ${chosen.next}</div>` : ''}`;
     } else if (step === 1) {
-      html = `<div class="kicker">Bước 2 / 3 · Nguyên tắc &amp; Phản xạ</div>
-        <h1 class="title">Tách bước đọc cảnh khỏi bước chọn mạo từ</h1>
+      html = `<div class="kicker">${L('Schritt 2 / 3 · Prinzip & Zuordnung', 'Bước 2 / 3 · Nguyên tắc & Phản xạ')}</div>
+        <h1 class="title">${L('Szenendeutung und Artikelform trennen', 'Tách bước đọc cảnh khỏi bước chọn mạo từ')}</h1>
         <p class="body-txt">${cfg.reasoning}</p>
-        <details class="more-box"><summary>Giới hạn quy tắc &amp; nguồn tham khảo</summary><p>${cfg.limitNote}</p><p>${cfg.sourceNote}</p></details>
+        <details class="more-box"><summary>${L('Regelgrenzen & Hinweise', 'Giới hạn quy tắc & nguồn tham khảo')}</summary><p>${cfg.limitNote}</p><p>${cfg.sourceNote}</p></details>
         <hr class="divider">
         <div class="subhead">${cfg.classifyTitle}</div>
         ${cfg.classifyItems.map(([txt, ans], idx) => {
@@ -417,15 +432,15 @@ function renderPilotStep(i, l) {
             }).join('')}</div>
           </div>`;
         }).join('')}
-        <div style="margin-top:12px"><button class="chip on" onclick="pilotCheckCls()">Kiểm tra phân loại</button></div>
+        <div style="margin-top:12px"><button class="chip on" onclick="pilotCheckCls()">${L('Zuordnung prüfen', 'Kiểm tra phân loại')}</button></div>
         ${p.clsChecked ? `<div class="fb-card good">${cfg.classifyFeedback}</div>` : ''}`;
     } else {
-      html = `<div class="kicker">Bước 3 / 3 · Mang lên lớp</div>
-        <h1 class="title">Chọn 2 câu lưu vào Phiếu Tuần 1</h1>
-        <p class="muted">Câu đã chọn sẽ được kéo sang Buổi 05 (Diễn tập 2 lượt) để dùng lại.</p>
-        <div class="subhead">1. Câu hỏi làm rõ ý định</div>
+      html = `<div class="kicker">${L('Schritt 3 / 3 · Transfer in den Kurs', 'Bước 3 / 3 · Mang lên lớp')}</div>
+        <h1 class="title">${L('2 Fragen für Woche 1 speichern', 'Chọn 2 câu lưu vào Phiếu Tuần 1')}</h1>
+        <p class="muted">${L('Deine Auswahl wird in Einheit 05 (Microteaching) wieder aufgegriffen.', 'Câu đã chọn sẽ được kéo sang Buổi 05 (Diễn tập 2 lượt) để dùng lại.')}</p>
+        <div class="subhead">${L('1. Frage zur Sprechabsicht', '1. Câu hỏi làm rõ ý định')}</div>
         <div class="opt-list">${cfg.intentQs.map((q, qi) => `<button class="opt-btn ${p.intentQ === qi ? 'good' : ''}" onclick="pilotSet('intentQ',${qi})"><span>${p.intentQ === qi ? '✓' : '○'}</span><span>${q}</span></button>`).join('')}</div>
-        <div class="subhead">2. Câu hỏi kiểm tra hình thức</div>
+        <div class="subhead">${L('2. Frage zur Artikelform', '2. Câu hỏi kiểm tra hình thức')}</div>
         <div class="opt-list">${cfg.formQs.map((q, qi) => `<button class="opt-btn ${p.formQ === qi ? 'good' : ''}" onclick="pilotSet('formQ',${qi})"><span>${p.formQ === qi ? '✓' : '○'}</span><span>${q}</span></button>`).join('')}</div>
         <hr class="divider">${renderEvidenceChips(l)}`;
     }
@@ -435,8 +450,8 @@ function renderPilotStep(i, l) {
     if (step === 0) {
       canNext = Boolean(p.cmp);
       const pick = cfg.compareOpts.find(o => o.key === p.cmp);
-      html = `<div class="kicker">Bước 1 / 3 · Đối chiếu lời giao việc (Buổi 05)</div>
-        ${d1Intent ? `<div class="quote-box"><strong>Phiếu từ Buổi 01:</strong> “${esc(d1Intent)}”</div>` : ''}
+      html = `<div class="kicker">${L('Schritt 1 / 3 · Arbeitsanweisungen vergleichen (Einheit 05)', 'Bước 1 / 3 · Đối chiếu lời giao việc (Buổi 05)')}</div>
+        ${d1Intent ? `<div class="quote-box"><strong>${L('Aus Einheit 01:', 'Phiếu từ Buổi 01:')}</strong> „${esc(d1Intent)}“</div>` : ''}
         <h1 class="title">${cfg.compareTitle}</h1>
         <p class="body-txt">${cfg.comparePrompt}</p>
         <div class="opt-list">${cfg.compareOpts.map(o => `<button class="opt-btn ${p.cmp === o.key ? o.quality : ''}" onclick="pilotSet('cmp','${o.key}')"><span class="opt-key">${o.key}.</span><span>${o.text}</span></button>`).join('')}</div>
@@ -444,7 +459,7 @@ function renderPilotStep(i, l) {
     } else if (step === 1) {
       const r1 = cfg.round1.opts.find(o => o.key === p.r1);
       const r2 = cfg.round2.opts.find(o => o.key === p.r2);
-      html = `<div class="kicker">Bước 2 / 3 · Diễn tập 2 lượt (90 giây)</div>
+      html = `<div class="kicker">${L('Schritt 2 / 3 · Microteaching (2 Durchgänge)', 'Bước 2 / 3 · Diễn tập 2 lượt (90 giây)')}</div>
         <div class="subhead" style="margin-top:4px">${cfg.round1.title}</div>
         <div class="quote-box">${cfg.round1.studentReply}</div>
         <div class="opt-list">${cfg.round1.opts.map(o => `<button class="opt-btn ${p.r1 === o.key ? o.quality : ''}" onclick="pilotSet('r1','${o.key}')"><span class="opt-key">${o.key}.</span><span>${o.text}</span></button>`).join('')}</div>
@@ -456,7 +471,7 @@ function renderPilotStep(i, l) {
         ${r2 ? `<div class="fb-card ${r2.quality === 'good' ? 'good' : 'warn'}">${r2.feedback}</div>` : ''}`;
     } else {
       const tr = cfg.transfer.opts.find(o => o.key === p.tr);
-      html = `<div class="kicker">Bước 3 / 3 · Chuyển giao sang sân trường (Hof)</div>
+      html = `<div class="kicker">${L('Schritt 3 / 3 · Transfer auf den Schulhof (Hof)', 'Bước 3 / 3 · Chuyển giao sang sân trường (Hof)')}</div>
         <h1 class="title">${cfg.transfer.title}</h1>
         <p class="body-txt">${cfg.transfer.prompt}</p>
         <div class="opt-list">${cfg.transfer.opts.map(o => `<button class="opt-btn ${p.tr === o.key ? o.quality : ''}" onclick="pilotSet('tr','${o.key}')"><span class="opt-key">${o.key}.</span><span>${o.text}</span></button>`).join('')}</div>
@@ -466,16 +481,16 @@ function renderPilotStep(i, l) {
   } else if (cfg.kind === 'pilot-phonetik') {
     const targetObj = cfg.targets.find(t => t.id === p.target) || cfg.targets[0];
     if (step === 0) {
-      html = `<div class="kicker">Bước 1 / 3 · Chọn 1 mục tiêu ngữ âm (Buổi 112)</div>
-        <h1 class="title">Hoạt động 5 phút · Laute(r) bitte!</h1>
-        <p class="body-txt">Chọn đúng 1 lỗi đặc thù của học viên Việt Nam để thiết kế bài khởi động:</p>
+      html = `<div class="kicker">${L('Schritt 1 / 3 · Phonetik-Ziel wählen (Einheit 112)', 'Bước 1 / 3 · Chọn 1 mục tiêu ngữ âm (Buổi 112)')}</div>
+        <h1 class="title">${L('5-Minuten-Routine · Laute(r) bitte!', 'Hoạt động 5 phút · Laute(r) bitte!')}</h1>
+        <p class="body-txt">${L('Wähle genau einen typischen Schwerpunkt für vietnamesische Lernende:', 'Chọn đúng 1 lỗi đặc thù của học viên Việt Nam để thiết kế bài khởi động:')}</p>
         <div class="opt-list">${cfg.targets.map(t => `<button class="opt-btn ${(p.target || 'vokal') === t.id ? 'good' : ''}" onclick="pilotSet('target','${t.id}')"><span>${t.label}</span></button>`).join('')}</div>
-        <div class="quote-box" style="margin-top:14px"><strong>Cử chỉ hỗ trợ:</strong> ${targetObj.cue}</div>
-        <details class="more-box"><summary>Nguồn tham khảo</summary><p>${cfg.sourceNote}</p></details>`;
+        <div class="quote-box" style="margin-top:14px"><strong>${L('Unterstützende Geste:', 'Cử chỉ hỗ trợ:')}</strong> ${targetObj.cue}</div>
+        <details class="more-box"><summary>${L('Hinweis', 'Nguồn tham khảo')}</summary><p>${cfg.sourceNote}</p></details>`;
     } else if (step === 1) {
       let okCount = 0;
-      html = `<div class="kicker">Bước 2 / 3 · Ghép thao tác từng phút</div>
-        <h1 class="title">Hoàn thiện chuỗi 5 phút (Hören vor Sprechen)</h1>
+      html = `<div class="kicker">${L('Schritt 2 / 3 · 5-Minuten-Ablauf ordnen', 'Bước 2 / 3 · Ghép thao tác từng phút')}</div>
+        <h1 class="title">${L('Die 5-Minuten-Sequenz (Hören vor Sprechen)', 'Hoàn thiện chuỗi 5 phút (Hören vor Sprechen)')}</h1>
         ${cfg.slots.map((sl, si) => {
           const opts = si % 2 === 0 ? [sl.distractors[0], sl.correct, sl.distractors[1]] : [sl.correct, sl.distractors[0], sl.distractors[1]];
           const ch = p.slots?.[si];
@@ -490,12 +505,12 @@ function renderPilotStep(i, l) {
             }).join('')}</div>
           </div>`;
         }).join('')}
-        <div style="margin-top:12px"><button class="chip on" onclick="pilotCheckSlots()">Kiểm tra chuỗi 5 phút</button></div>
-        ${p.slotsChecked ? `<div class="fb-card ${okCount === 5 ? 'good' : 'warn'}">Khớp ${okCount}/5 phút. Chuỗi chuẩn: Nghe không nhìn chữ → Chọn tín hiệu → Đồng thanh → Nói trong cụm → Thử cặp mới.</div>` : ''}`;
+        <div style="margin-top:12px"><button class="chip on" onclick="pilotCheckSlots()">${L('Ablauf prüfen', 'Kiểm tra chuỗi 5 phút')}</button></div>
+        ${p.slotsChecked ? `<div class="fb-card ${okCount === 5 ? 'good' : 'warn'}">${L(`${okCount}/5 Minuten passend. Reihenfolge: Hören ohne Text → Signal zeigen → Chorsprechen → Partnerarbeit → neues Minimalpaar.`, `Khớp ${okCount}/5 phút. Chuỗi chuẩn: Nghe không nhìn chữ → Chọn tín hiệu → Đồng thanh → Nói trong cụm → Thử cặp mới.`)}</div>` : ''}`;
     } else {
       const fix = cfg.fixOpts.find(o => o.key === p.fix);
-      html = `<div class="kicker">Bước 3 / 3 · Bước sửa lỗi &amp; Bằng chứng</div>
-        <h1 class="title">Xử lý khi học viên đọc sai ở Phút 4</h1>
+      html = `<div class="kicker">${L('Schritt 3 / 3 · Korrektur & Praxisnachweis', 'Bước 3 / 3 · Bước sửa lỗi & Bằng chứng')}</div>
+        <h1 class="title">${L('Korrektur bei Aussprachefehler in Minute 4', 'Xử lý khi học viên đọc sai ở Phút 4')}</h1>
         <p class="body-txt">${cfg.fixPrompt}</p>
         <div class="opt-list">${cfg.fixOpts.map(o => `<button class="opt-btn ${p.fix === o.key ? o.quality : ''}" onclick="pilotSet('fix','${o.key}')"><span class="opt-key">${o.key}.</span><span>${o.text}</span></button>`).join('')}</div>
         ${fix ? `<div class="fb-card ${fix.quality === 'good' ? 'good' : 'warn'}">${fix.feedback}</div>` : ''}
@@ -503,28 +518,27 @@ function renderPilotStep(i, l) {
         <hr class="divider">${renderEvidenceChips(l)}`;
     }
   } else {
-    // Buổi 126 · Rà soát hồ sơ & Biến cố 60′
-    const L = db.lehr || {};
-    const hasPlan = Boolean(L.topic || L.goal || L.s3);
+    const plan = db.lehr || {};
+    const hasPlan = Boolean(plan.topic || plan.goal || plan.s3);
     if (step === 0) {
       canNext = Boolean(p.cut);
       const cut = cfg.cutOpts.find(o => o.key === p.cut);
-      html = `<div class="kicker">Bước 1 / 3 · Biến cố giáo án 60 phút (Buổi 126)</div>
-        <div class="quote-box">${hasPlan ? `<strong>Giáo án hiện có:</strong> ${esc(L.topic || 'Chưa đặt tên')} — ${esc(L.goal || '')}` : `Chưa có giáo án lưu trong Thư viện. <br><button class="chip on" style="margin-top:8px" onclick="loadSamplePlan()">Nạp giáo án mẫu (Termin verschieben)</button>`}</div>
-        <h1 class="title">Lớp còn 60 phút &amp; 2 nhóm chênh tốc độ</h1>
+      html = `<div class="kicker">${L('Schritt 1 / 3 · 60-Minuten-Praxisfall (Einheit 126)', 'Bước 1 / 3 · Biến cố giáo án 60 phút (Buổi 126)')}</div>
+        <div class="quote-box">${hasPlan ? `<strong>${L('Gespeicherte Lehrskizze:', 'Giáo án hiện có:')}</strong> ${esc(plan.topic || L('Ohne Titel', 'Chưa đặt tên'))} — ${esc(plan.goal || '')}` : `${L('Noch keine Lehrskizze gespeichert.', 'Chưa có giáo án lưu trong Thư viện.')} <br><button class="chip on" style="margin-top:8px" onclick="loadSamplePlan()">${L('Muster-Lehrskizze laden (Termin verschieben)', 'Nạp giáo án mẫu (Termin verschieben)')}</button>`}</div>
+        <h1 class="title">${L('Nur 60 Minuten & zwei Lerntempi', 'Lớp còn 60 phút & 2 nhóm chênh tốc độ')}</h1>
         <p class="body-txt">${cfg.constraintPrompt}</p>
         <div class="opt-list">${cfg.cutOpts.map(o => `<button class="opt-btn ${p.cut === o.key ? o.quality : ''}" onclick="pilotSet('cut','${o.key}')"><span class="opt-key">${o.key}.</span><span>${o.text}</span></button>`).join('')}</div>
         ${cut ? `<div class="fb-card ${cut.quality === 'good' ? 'good' : 'warn'}">${cut.feedback}</div>` : ''}`;
     } else if (step === 1) {
-      html = `<div class="kicker">Bước 2 / 3 · Kiểm chứng Alignment</div>
-        <h1 class="title">Đối chiếu 3 câu hỏi trước khi lên lớp</h1>
+      html = `<div class="kicker">${L('Schritt 2 / 3 · Ziel-Abgleich', 'Bước 2 / 3 · Kiểm chứng Alignment')}</div>
+        <h1 class="title">${L('3 Prüffragen vor der Stunde', 'Đối chiếu 3 câu hỏi trước khi lên lớp')}</h1>
         <div class="opt-list">${cfg.checkQuestions.map((q, qi) => `<button class="opt-btn ${p['cq' + qi] ? 'good' : ''}" onclick="pilotSet('cq${qi}',${!p['cq' + qi]})"><span>${p['cq' + qi] ? '☑' : '☐'}</span><span>${q}</span></button>`).join('')}</div>
-        <details class="more-box"><summary>Nguồn &amp; lưu ý</summary><p>${cfg.sourceNote}</p></details>`;
+        <details class="more-box"><summary>${L('Hinweis', 'Nguồn & lưu ý')}</summary><p>${cfg.sourceNote}</p></details>`;
     } else {
-      html = `<div class="kicker">Bước 3 / 3 · Trạng thái 5 sản phẩm hồ sơ</div>
-        <h1 class="title">Đánh dấu đúng thực tế từng sản phẩm</h1>
+      html = `<div class="kicker">${L('Schritt 3 / 3 · Portfolio-Status (5 Elemente)', 'Bước 3 / 3 · Trạng thái 5 sản phẩm hồ sơ')}</div>
+        <h1 class="title">${L('Aktuellen Stand ehrlich markieren', 'Đánh dấu đúng thực tế từng sản phẩm')}</h1>
         ${cfg.portfolioItems.map(it => {
-          const cur = p.pf?.[it.id] || 'Còn thiếu';
+          const cur = p.pf?.[it.id] || cfg.statuses[0];
           return `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
             <div class="body-txt" style="margin-bottom:4px"><strong>${it.label}</strong></div>
             <div class="chip-row">${cfg.statuses.map(st => `<button class="chip ${cur === st ? 'on' : ''}" onclick="pilotPf('${it.id}','${st}')">${st}</button>`).join('')}</div>
@@ -536,11 +550,10 @@ function renderPilotStep(i, l) {
   return { html, canNext };
 }
 
-// Render 3 bước gọn cho 122 buổi còn lại trong thư viện
 function renderStandardStep(i, w, d, l) {
   let html = '', canNext = true;
   if (step === 0) {
-    html = `<div class="kicker">Bước 1 / 3 · Tình huống &amp; Nguyên tắc (Buổi ${pad(i + 1)})</div>
+    html = `<div class="kicker">${L(`Schritt 1 / 3 · Situation & Prinzip (Einheit ${pad(i + 1)})`, `Bước 1 / 3 · Tình huống & Nguyên tắc (Buổi ${pad(i + 1)})`)}</div>
       <h1 class="title">${w.title}</h1>
       <img class="lesson-img" src="${w.img}" alt="${esc(w.title)}">
       <div class="seg" style="margin-bottom:10px">
@@ -549,15 +562,15 @@ function renderStandardStep(i, w, d, l) {
       </div>
       <div class="quote-box"><strong>${w.scene[2 + path]}</strong><br><span class="muted">${w.scene[4 + path]}</span></div>
       <p class="body-txt">${w.theory}</p>
-      <div class="fb-card good"><strong>1 ý chốt:</strong> ${w.merksatz}</div>`;
+      <div class="fb-card good"><strong>${L('Merksatz:', '1 ý chốt:')}</strong> ${w.merksatz}</div>`;
   } else if (step === 1) {
     const qs = qIndices(i);
-    html = `<div class="kicker">Bước 2 / 3 · Luyện phản xạ (3 câu chạm)</div>
-      <h1 class="title">${d[0]} · Đúng lần đầu ${qScore(i, l)}/3</h1>
+    html = `<div class="kicker">${L('Schritt 2 / 3 · Reflexions-Check (3 Fragen)', 'Bước 2 / 3 · Luyện phản xạ (3 câu chạm)')}</div>
+      <h1 class="title">${d[0]} · ${L('Erster Versuch', 'Đúng lần đầu')} ${qScore(i, l)}/3</h1>
       ${qs.map((qIdx, m) => {
         const q = QUIZ[qIdx], ans = l.answers?.[m], cp = qPos(qIdx);
         return `<div style="padding:12px 0;border-bottom:1px solid var(--border)">
-          <div class="kicker">Câu ${m + 1}/3</div>
+          <div class="kicker">${L('Frage', 'Câu')} ${m + 1}/3</div>
           <div class="body-txt"><strong>${q[0]}</strong></div>
           <div class="opt-list">${[0, 1].map(v => {
             const cls = ans?.last === v ? (v === cp ? 'good' : 'bad') : '';
@@ -567,11 +580,11 @@ function renderStandardStep(i, w, d, l) {
         </div>`;
       }).join('')}`;
   } else {
-    const ref = REFS[w.ref];
-    html = `<div class="kicker">Bước 3 / 3 · Mang lên lớp</div>
-      <h1 class="title">Áp dụng cho buổi dạy tới</h1>
-      <div class="quote-box"><strong>Gợi ý thực hành (${d[0]}):</strong><br>${w.tasks[i % 7]}</div>
-      ${ref ? `<details class="more-box"><summary>Đọc thêm: ${ref[0]}</summary><p><a target="_blank" rel="noopener" href="${ref[1]}">${ref[0]} ↗</a> — ${ref[2]}</p></details>` : ''}
+    const ref = getRefs()[w.ref];
+    html = `<div class="kicker">${L('Schritt 3 / 3 · Transfer in den Kurs', 'Bước 3 / 3 · Mang lên lớp')}</div>
+      <h1 class="title">${L('Für die nächste Stunde umsetzen', 'Áp dụng cho buổi dạy tới')}</h1>
+      <div class="quote-box"><strong>${L(`Praxisimpuls (${d[0]}):`, `Gợi ý thực hành (${d[0]}):`)}</strong><br>${w.tasks[i % 7]}</div>
+      ${ref ? `<details class="more-box"><summary>${L('Weiterlesen:', 'Đọc thêm:')} ${ref[0]}</summary><p><a target="_blank" rel="noopener" href="${ref[1]}">${ref[0]} ↗</a> — ${ref[2]}</p></details>` : ''}
       <hr class="divider">${renderEvidenceChips(l)}`;
   }
   return { html, canNext };
@@ -583,7 +596,7 @@ const NAV_SVG = {
 };
 
 function renderNavBar(active) {
-  const items = [['home', NAV_SVG.home, 'Học'], ['library', NAV_SVG.library, 'Thư viện']];
+  const items = [['home', NAV_SVG.home, L('Lernen', 'Học')], ['library', NAV_SVG.library, L('Bibliothek', 'Thư viện')]];
   const isAuth = !!(cloudState && cloudState.user);
   return {
     top: `<header class="app-top"><div class="app-top-in">
@@ -593,33 +606,40 @@ function renderNavBar(active) {
         <a href="../c1/index.html">Deutsch C1</a>
       </div>
       <nav class="top-nav-desktop">${items.map(([k, , lbl]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} onclick="goTab('${k}')">${lbl}</button>`).join('')}</nav>
+      <button class="lang-toggle" onclick="toggleLang()" aria-label="Sprache wechseln">${lang === 'de' ? 'DE ⇄ VI' : 'VI ⇄ DE'}</button>
       <button id="cloudPill" class="cloud-mini" onclick="handleCloudAction()"><i class="${isAuth ? 'on' : ''}"></i><span>Cloud</span></button>
     </div></header>`,
-    bottom: `<nav class="bottom-3" aria-label="Điều hướng chính">${items.map(([k, ic, lbl]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} onclick="goTab('${k}')">${ic}<span>${lbl}</span></button>`).join('')}</nav>`
+    bottom: `<nav class="bottom-3" aria-label="Navigation">${items.map(([k, ic, lbl]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} onclick="goTab('${k}')">${ic}<span>${lbl}</span></button>`).join('')}</nav>`
   };
 }
 
 function render() {
   const root = $('root');
+  const WEEKS = getWeeks();
+  const DAYS = getDays();
+  const REFS = getRefs();
+  const KOFFER = getKoffer();
+  const PILOTS = getPilots();
   document.body.classList.toggle('in-focus-mode', tab === 'lesson');
   if (window.AN_COACH) window.AN_COACH.refresh();
   const i = db.i, w = WEEKS[Math.floor(i / 7)], d = DAYS[i % 7], l = log();
 
-  // CHẾ ĐỘ TẬP TRUNG 3 BƯỚC (Focus Mode)
   if (tab === 'lesson') {
     const res = PILOTS[i] ? renderPilotStep(i, l) : renderStandardStep(i, w, d, l);
     const pct = Math.round(((step + 1) / 3) * 100);
     root.innerHTML = `
       <header class="app-top"><div class="app-top-in">
-        <button class="icon-btn" onclick="goTab('home')" aria-label="Thoát buổi học">✕</button>
+        <button class="icon-btn" onclick="goTab('home')" aria-label="${L('Schließen', 'Thoát buổi học')}">✕</button>
         <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
         <span class="step-num">${step + 1}/3</span>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Sprache wechseln">${lang.toUpperCase()}</button>
       </div></header>
       <main class="stage in-lesson"><div class="stage-inner">${res.html}</div></main>
       <div class="dock"><div class="dock-in">
-        ${step > 0 ? `<button class="cta-back" onclick="goStep(${step - 1})" aria-label="Quay lại">←</button>` : ''}
-        <button class="cta-main" ${res.canNext ? '' : 'disabled'} onclick="${step < 2 ? `goStep(${step + 1})` : 'finishLesson()'}">${step < 2 ? 'Tiếp tục →' : `Hoàn thành Buổi ${pad(i + 1)} ✓`}</button>
+        ${step > 0 ? `<button class="cta-back" onclick="goStep(${step - 1})" aria-label="${L('Zurück', 'Quay lại')}">←</button>` : ''}
+        <button class="cta-main" ${res.canNext ? '' : 'disabled'} onclick="${step < 2 ? `goStep(${step + 1})` : 'finishLesson()'}">${step < 2 ? L('Weiter →', 'Tiếp tục →') : L(`Einheit ${pad(i + 1)} abschließen ✓`, `Hoàn thành Buổi ${pad(i + 1)} ✓`)}</button>
       </div></div>`;
+    if (lang === 'de') window.INLINE_GLOSS?.enhance(root.querySelector('.stage-inner'));
     return;
   }
 
@@ -630,24 +650,28 @@ function render() {
     const done = Object.values(db.logs).filter(x => x && x.done).length;
     mainHtml = `
       <section class="hero-card">
-        <div style="font-size:var(--fs-meta);opacity:.9;font-weight:600">Buổi ${pad(i + 1)} / ${TOTAL_DAYS} · Đã xong ${done} buổi</div>
+        <div style="font-size:var(--fs-meta);opacity:.9;font-weight:600">${L(`Einheit ${pad(i + 1)} / ${TOTAL_DAYS} · ${done} erledigt`, `Buổi ${pad(i + 1)} / ${TOTAL_DAYS} · Đã xong ${done} buổi`)}</div>
         <h2>${w.title}</h2>
         <p>${w.hook}</p>
-        <button class="hero-cta" onclick="openLesson(${i})">Bắt đầu buổi học →</button>
+        <button class="hero-cta" onclick="openLesson(${i})">${L('Einheit starten →', 'Bắt đầu buổi học →')}</button>
       </section>
 
-      <div class="kicker">4 buổi mẫu thực hành</div>
+      <div class="kicker">${L('4 Praxiseinheiten', '4 buổi mẫu thực hành')}</div>
       <div class="pilot-grid">
-        <button class="pilot-tile" onclick="openLesson(0)"><span class="ptag">BUỔI 01</span><strong>Chẩn đoán lỗi</strong><span>Công viên · A/B/C</span></button>
-        <button class="pilot-tile" onclick="openLesson(4)"><span class="ptag">BUỔI 05</span><strong>Diễn tập 2 lượt</strong><span>Hộp &amp; đồng xu</span></button>
-        <button class="pilot-tile" onclick="openLesson(111)"><span class="ptag">BUỔI 112</span><strong>Ngữ âm 5 phút</strong><span>Laute(r) bitte!</span></button>
-        <button class="pilot-tile" onclick="openLesson(125)"><span class="ptag">BUỔI 126</span><strong>Giáo án 60′</strong><span>Rút gọn giờ</span></button>
+        <button class="pilot-tile" onclick="openLesson(0)"><span class="ptag">${L('EINHEIT 01', 'BUỔI 01')}</span><strong>${L('Fehlerdiagnose', 'Chẩn đoán lỗi')}</strong><span>${L('Park · A/B/C', 'Công viên · A/B/C')}</span></button>
+        <button class="pilot-tile" onclick="openLesson(4)"><span class="ptag">${L('EINHEIT 05', 'BUỔI 05')}</span><strong>${L('Microteaching', 'Diễn tập 2 lượt')}</strong><span>${L('2 Durchgänge', 'Hộp & đồng xu')}</span></button>
+        <button class="pilot-tile" onclick="openLesson(111)"><span class="ptag">${L('EINHEIT 112', 'BUỔI 112')}</span><strong>${L('5-Min.-Phonetik', 'Ngữ âm 5 phút')}</strong><span>Laute(r) bitte!</span></button>
+        <button class="pilot-tile" onclick="openLesson(125)"><span class="ptag">${L('EINHEIT 126', 'BUỔI 126')}</span><strong>${L('60′-Planung', 'Giáo án 60′')}</strong><span>${L('Kürzen & Fokus', 'Rút gọn giờ')}</span></button>
       </div>`;
   } else {
-    // THƯ VIỆN (3 mục: Lộ trình · Khung mẫu · Sổ tay & Cài đặt)
     let subHtml = '';
     if (libSub === 'path') {
-      const groups = [
+      const groups = lang === 'de' ? [
+        ['1. Warum reagieren Lernende so?', [0, 1, 2, 3]],
+        ['2. Wie verarbeiten sie Sprache selbst?', [4, 5, 6, 7, 9]],
+        ['3. Wann und wie greife ich ein?', [8, 12, 13, 14, 15]],
+        ['4. Planung, Prüfung & Wirkung', [10, 11, 16, 17]]
+      ] : [
         ['1. Vì sao học viên trả lời như vậy?', [0, 1, 2, 3]],
         ['2. Làm sao để tự xử lý thông tin?', [4, 5, 6, 7, 9]],
         ['3. Tôi nên can thiệp thế nào?', [8, 12, 13, 14, 15]],
@@ -657,15 +681,15 @@ function render() {
         const wk = WEEKS[j];
         const wkDone = DAYS.filter((_, k) => db.logs[j * 7 + k]?.done).length;
         return `<details class="more-box" style="border-bottom:1px solid var(--border);padding-bottom:6px">
-          <summary style="color:var(--ink);font-size:var(--fs-body)">Tuần ${pad(j + 1)} · ${wk.title} <span class="muted">(${wkDone}/7)</span></summary>
+          <summary style="color:var(--ink);font-size:var(--fs-body)">${L('Woche', 'Tuần')} ${pad(j + 1)} · ${wk.title} <span class="muted">(${wkDone}/7)</span></summary>
           ${DAYS.map((dy, k) => {
             const idx = j * 7 + k;
-            return `<button class="row-item" onclick="openLesson(${idx})"><div><strong>${db.logs[idx]?.done ? '✓ ' : ''}Buổi ${pad(idx + 1)} · ${dy[0]}${PILOTS[idx] ? ' ★' : ''}</strong><span class="muted">${wk.tasks[k]}</span></div><span>→</span></button>`;
+            return `<button class="row-item" onclick="openLesson(${idx})"><div><strong>${db.logs[idx]?.done ? '✓ ' : ''}${L('Einheit', 'Buổi')} ${pad(idx + 1)} · ${dy[0]}${PILOTS[idx] ? ' ★' : ''}</strong><span class="muted">${wk.tasks[k]}</span></div><span>→</span></button>`;
           }).join('')}
         </details>`;
       }).join('')).join('');
     } else if (libSub === 'koffer') {
-      const L = db.lehr || {};
+      const plan = db.lehr || {};
       const ph = [['1. Einstieg', '10′'], ['2. Erarbeitung', '20′'], ['3. Übung', '25′'], ['4. Transfer', '20′'], ['5. Sicherung', '10′']];
       subHtml = KOFFER.map(k => `<details class="more-box" style="border-bottom:1px solid var(--border);padding-bottom:6px">
         <summary style="color:var(--ink);font-size:var(--fs-body)">${k.title} <span class="muted">(${k.tag})</span></summary>
@@ -674,15 +698,15 @@ function render() {
       </details>`).join('') + `
       <hr class="divider">
       <details class="more-box">
-        <summary style="font-size:var(--fs-sub)">Mẫu giáo án Lehrskizze 90′ (điền &amp; xuất .md)</summary>
-        <input type="text" value="${esc(L.topic || '')}" oninput="setLehr('topic',this.value)" placeholder="Chủ đề buổi học…">
-        <input type="text" value="${esc(L.goal || '')}" oninput="setLehr('goal',this.value)" placeholder="Mục tiêu đầu ra (Kann-Beschreibung)…">
-        <div class="table-scroll"><table class="lehr-table"><thead><tr><th>Pha</th><th>Phút</th><th>GV</th><th>HV</th><th>Sozialform</th></tr></thead><tbody>
-          ${ph.map(([n, t], k) => `<tr><td><strong>${n}</strong></td><td><input type="text" value="${esc(L['t' + k] ?? t)}" oninput="setLehr('t${k}',this.value)"></td><td><input type="text" value="${esc(L['l' + k] || '')}" oninput="setLehr('l${k}',this.value)"></td><td><input type="text" value="${esc(L['s' + k] || '')}" oninput="setLehr('s${k}',this.value)"></td><td><input type="text" value="${esc(L['m' + k] || '')}" oninput="setLehr('m${k}',this.value)"></td></tr>`).join('')}
+        <summary style="font-size:var(--fs-sub)">${L('Lehrskizze 90′ (ausfüllen & als .md exportieren)', 'Mẫu giáo án Lehrskizze 90′ (điền & xuất .md)')}</summary>
+        <input type="text" value="${esc(plan.topic || '')}" oninput="setLehr('topic',this.value)" placeholder="${L('Thema der Stunde …', 'Chủ đề buổi học…')}">
+        <input type="text" value="${esc(plan.goal || '')}" oninput="setLehr('goal',this.value)" placeholder="${L('Lernziel (Kann-Beschreibung) …', 'Mục tiêu đầu ra (Kann-Beschreibung)…')}">
+        <div class="table-scroll"><table class="lehr-table"><thead><tr><th>${L('Phase', 'Pha')}</th><th>${L('Min.', 'Phút')}</th><th>${L('LK', 'GV')}</th><th>${L('TN', 'HV')}</th><th>Sozialform</th></tr></thead><tbody>
+          ${ph.map(([n, t], k) => `<tr><td><strong>${n}</strong></td><td><input type="text" value="${esc(plan['t' + k] ?? t)}" oninput="setLehr('t${k}',this.value)"></td><td><input type="text" value="${esc(plan['l' + k] || '')}" oninput="setLehr('l${k}',this.value)"></td><td><input type="text" value="${esc(plan['s' + k] || '')}" oninput="setLehr('s${k}',this.value)"></td><td><input type="text" value="${esc(plan['m' + k] || '')}" oninput="setLehr('m${k}',this.value)"></td></tr>`).join('')}
         </tbody></table></div>
-        <div style="margin-top:10px"><button class="chip on" onclick="exportLehrMd()">Xuất Lehrskizze (.md)</button></div>
+        <div style="margin-top:10px"><button class="chip on" onclick="exportLehrMd()">${L('Lehrskizze exportieren (.md)', 'Xuất Lehrskizze (.md)')}</button></div>
       </details>
-      <details class="more-box"><summary style="font-size:var(--fs-sub)">Nguồn tài liệu mở (Goethe · CEFR · IDS)</summary>
+      <details class="more-box"><summary style="font-size:var(--fs-sub)">${L('Offene Quellen (Goethe · GER · BAMF)', 'Nguồn tài liệu mở (Goethe · CEFR · IDS)')}</summary>
         ${Object.values(REFS).map(([n, u, dsc]) => `<p class="body-txt"><a target="_blank" rel="noopener" href="${u}"><strong>${n} ↗</strong></a><br><span class="muted">${dsc}</span></p>`).join('')}
       </details>`;
     } else {
@@ -690,44 +714,47 @@ function render() {
       subHtml = `
         <div class="quote-box">
           ${cloudState.user
-            ? `<strong>☁ Đang đồng bộ Google Cloud</strong><br><span class="muted">${esc(cloudState.user.email)} · ${esc(cloudState.message || 'Đã đồng bộ')}</span><div class="chip-row"><button class="chip on" onclick="syncCloudNow()">Đồng bộ ngay</button><button class="chip" onclick="window.MEIN_CLOUD.signOut()">Đăng xuất</button></div>`
-            : `<strong>☁ Đồng bộ đa thiết bị</strong><br><span class="muted">${esc(cloudState.message || 'Đăng nhập Google để đồng bộ tiến độ giữa Desktop, iPad và iPhone.')}</span><div class="chip-row"><button class="chip on" onclick="handleCloudAction()">Đăng nhập Google</button></div>`}
+            ? `<strong>☁ ${L('Google Cloud aktiv', 'Đang đồng bộ Google Cloud')}</strong><br><span class="muted">${esc(cloudState.user.email)} · ${esc(cloudState.message || L('Synchronisiert', 'Đã đồng bộ'))}</span><div class="chip-row"><button class="chip on" onclick="syncCloudNow()">${L('Jetzt synchronisieren', 'Đồng bộ ngay')}</button><button class="chip" onclick="window.MEIN_CLOUD.signOut()">${L('Abmelden', 'Đăng xuất')}</button></div>`
+            : `<strong>☁ ${L('Geräteübergreifend synchronisieren', 'Đồng bộ đa thiết bị')}</strong><br><span class="muted">${esc(cloudState.message || L('Mit Google anmelden, um den Lernstand auf Desktop, iPad und iPhone synchron zu halten.', 'Đăng nhập Google để đồng bộ tiến độ giữa Desktop, iPad và iPhone.'))}</span><div class="chip-row"><button class="chip on" onclick="handleCloudAction()">${L('Mit Google anmelden', 'Đăng nhập Google')}</button></div>`}
         </div>
 
-        <div class="subhead">Cỡ chữ đọc &amp; Giao diện</div>
+        <div class="subhead">${L('Sprache, Schriftgröße & Ansicht', 'Ngôn ngữ, Cỡ chữ & Giao diện')}</div>
         <div class="chip-row">
+          <button class="chip ${lang === 'de' ? 'on' : ''}" onclick="if(lang!=='de')toggleLang()">Deutsch</button>
+          <button class="chip ${lang === 'vi' ? 'on' : ''}" onclick="if(lang!=='vi')toggleLang()">Tiếng Việt</button>
           ${[15, 17, 19].map(px => `<button class="chip ${fontSize === px ? 'on' : ''}" onclick="setFontSize(${px})">${px}px</button>`).join('')}
-          <button class="chip" onclick="toggleTheme()">${document.documentElement.dataset.theme === 'night' ? '☀ Nền sáng' : '☾ Nền tối'}</button>
+          <button class="chip" onclick="toggleTheme()">${document.documentElement.dataset.theme === 'night' ? L('☀ Hell', '☀ Nền sáng') : L('☾ Dunkel', '☾ Nền tối')}</button>
         </div>
 
-        <div class="subhead">Sao lưu &amp; Xuất dữ liệu</div>
+        <div class="subhead">${L('Sicherung & Export', 'Sao lưu & Xuất dữ liệu')}</div>
         <div class="chip-row">
-          <button class="chip on" onclick="exportBackup(false)">Xuất Markdown</button>
-          <button class="chip" onclick="exportBackup(true)">Sao lưu JSON</button>
-          <button class="chip" onclick="$('restoreIn').click()">Nhập JSON</button>
-          <button class="chip" onclick="resetCurrentDay()">Đặt lại buổi đang học</button>
+          <button class="chip on" onclick="exportBackup(false)">${L('Markdown exportieren', 'Xuất Markdown')}</button>
+          <button class="chip" onclick="exportBackup(true)">${L('JSON sichern', 'Sao lưu JSON')}</button>
+          <button class="chip" onclick="$('restoreIn').click()">${L('JSON laden', 'Nhập JSON')}</button>
+          <button class="chip" onclick="resetCurrentDay()">${L('Aktuelle Einheit zurücksetzen', 'Đặt lại buổi đang học')}</button>
           <input hidden type="file" id="restoreIn" accept=".json" onchange="restoreBackup(this)">
         </div>
 
         <hr class="divider">
-        <div class="subhead">Nhật ký các buổi đã chạm (${list.length})</div>
+        <div class="subhead">${L(`Bearbeitete Einheiten (${list.length})`, `Nhật ký các buổi đã chạm (${list.length})`)}</div>
         ${list.length ? list.map(([j, x]) => {
           const idx = +j, ev = x.ev || {};
-          const evs = [ev.heard && 'Nghe', ev.recognized && 'Nhận diện', ev.rehearsed && 'Diễn tập', ev.classroom && 'Trên lớp'].filter(Boolean);
-          return `<button class="row-item" onclick="openLesson(${idx})"><div><strong>Buổi ${pad(idx + 1)} · ${WEEKS[Math.floor(idx / 7)].title}</strong><span class="muted">${x.done || 'Đang học'}${evs.length ? ' · ' + evs.join(', ') : ''}</span></div><span>→</span></button>`;
-        }).join('') : '<p class="muted">Chưa có buổi nào được ghi nhận.</p>'}`;
+          const evs = [ev.recognized && L('Erkannt', 'Nhận diện'), ev.rehearsed && L('Geprobt', 'Diễn tập'), ev.classroom && L('Im Kurs', 'Trên lớp')].filter(Boolean);
+          return `<button class="row-item" onclick="openLesson(${idx})"><div><strong>${L('Einheit', 'Buổi')} ${pad(idx + 1)} · ${WEEKS[Math.floor(idx / 7)].title}</strong><span class="muted">${x.done || L('In Arbeit', 'Đang học')}${evs.length ? ' · ' + evs.join(', ') : ''}</span></div><span>→</span></button>`;
+        }).join('') : `<p class="muted">${L('Noch keine Einheiten protokolliert.', 'Chưa có buổi nào được ghi nhận.')}</p>`}`;
     }
 
     mainHtml = `
       <div class="seg">
-        <button class="${libSub === 'path' ? 'on' : ''}" onclick="libSub='path';render()">Lộ trình</button>
-        <button class="${libSub === 'koffer' ? 'on' : ''}" onclick="libSub='koffer';render()">Khung mẫu</button>
-        <button class="${libSub === 'settings' ? 'on' : ''}" onclick="libSub='settings';render()">Sổ tay &amp; Cài đặt</button>
+        <button class="${libSub === 'path' ? 'on' : ''}" onclick="libSub='path';render()">${L('Lernpfad', 'Lộ trình')}</button>
+        <button class="${libSub === 'koffer' ? 'on' : ''}" onclick="libSub='koffer';render()">${L('Methodenkoffer', 'Khung mẫu')}</button>
+        <button class="${libSub === 'settings' ? 'on' : ''}" onclick="libSub='settings';render()">${L('Profil & Export', 'Sổ tay & Cài đặt')}</button>
       </div>
       ${subHtml}`;
   }
 
   root.innerHTML = `${nav.top}<main class="stage"><div class="stage-inner">${mainHtml}</div></main>${nav.bottom}`;
+  if (lang === 'de') window.INLINE_GLOSS?.enhance(root.querySelector('.stage-inner'));
 }
 
 (function initMethodikQuery() {
