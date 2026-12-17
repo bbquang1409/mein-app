@@ -1,5 +1,27 @@
 (function () {
   const DAF_GLOSS = {
+    "Akkusativ": { term: "der Akkusativ", badge: "Grammatik", de: "4. Fall im Deutschen (Wen oder was? / Wohin? bei Wechselpräpositionen).", vi: "cách 4 (tân ngữ trực tiếp / chỉ hướng đi)" },
+    "Dativ": { term: "der Dativ", badge: "Grammatik", de: "3. Fall im Deutschen (Wem? / Wo? bei Wechselpräpositionen).", vi: "cách 3 (tân ngữ gián tiếp / chỉ vị trí)" },
+    "Genitiv": { term: "der Genitiv", badge: "Grammatik", de: "2. Fall im Deutschen (Wessen? — Zugehörigkeit und gehobene Präpositionen).", vi: "cách 2 (sở hữu cách / giới từ C1)" },
+    "Nominativ": { term: "der Nominativ", badge: "Grammatik", de: "1. Fall im Deutschen (Wer oder was? — Subjekt des Satzes).", vi: "cách 1 (chủ ngữ)" },
+    "Kasus": { term: "der Kasus (-)", badge: "Grammatik", de: "Grammatischer Fall eines Nomens (Nominativ, Genitiv, Dativ, Akkusativ).", vi: "cách ngữ pháp (Nominativ, Akkusativ, Dativ, Genitiv)" },
+    "Genus": { term: "das Genus (Genera)", badge: "Grammatik", de: "Grammatisches Geschlecht eines Nomens (maskulin, feminin, neutrum).", vi: "giống ngữ pháp của danh từ (der/die/das)" },
+    "Deklination": { term: "die Deklination (-en)", badge: "Grammatik", de: "Beugung von Artikeln, Nomen, Pronomen und Adjektiven nach Kasus, Numerus und Genus.", vi: "biến cách (chia đuôi mạo từ, tính từ, danh từ)" },
+    "Bewegungsverb": { term: "das Bewegungsverb (-en)", badge: "Grammatik", de: "Verb, das eine Ortsveränderung ausdrückt (z. B. laufen, gehen, fahren).", vi: "động từ chỉ sự chuyển động" },
+    "Sprechabsicht": { term: "die Sprechabsicht (-en)", badge: "DaF · Didaktik", de: "Was eine sprechende Person mit ihrer Äußerung tatsächlich ausdrücken oder erreichen möchte.", vi: "ý định giao tiếp / điều người nói thực sự muốn diễn đạt" },
+    "Flüchtigkeitsfehler": { term: "der Flüchtigkeitsfehler (-)", badge: "DaF · Diagnose", de: "Versehentlicher Fehler durch Eile oder Ablenkung, den Lernende meist selbst korrigieren können.", vi: "lỗi sơ suất do nói vội (không phải do không hiểu quy tắc)" },
+    "Fehlerdiagnose": { term: "die Fehlerdiagnose (-n)", badge: "DaF · DLL 4", de: "Gezieltes Herausfinden der wahren Fehlerursache, bevor korrigiert wird.", vi: "chẩn đoán nguyên nhân gốc của lỗi trước khi sửa" },
+    "Lernziel": { term: "das Lernziel (-e)", badge: "DaF · DLL 6", de: "Konkret beschriebene Fähigkeit, die Lernende am Ende der Einheit erreichen sollen.", vi: "mục tiêu đầu ra của buổi học" },
+    "Lehrkraft": { term: "die Lehrkraft (-̈e)", badge: "DaF · Alltag", de: "Unterrichtende Person (geschlechtsneutrale Bezeichnung im DaF-Bereich).", vi: "giáo viên / giảng viên" },
+    "Lernende": { term: "die Lernenden (Pl.)", badge: "DaF · Alltag", de: "Kursteilnehmende, die eine Sprache erlernen.", vi: "người học / học viên" },
+    "Hörtext": { term: "der Hörtext (-e)", badge: "DaF · Hören", de: "Gesprochener Audio-Text als Grundlage für Hörverstehensaufgaben.", vi: "bài nghe" },
+    "Lesetext": { term: "der Lesetext (-e)", badge: "DaF · Lesen", de: "Schriftlicher Text für Übungen zum Leseverstehen.", vi: "bài đọc" },
+    "Transkript": { term: "das Transkript (-e)", badge: "DaF · Hören", de: "Wortgetreue Verschriftlichung einer Audioaufnahme.", vi: "bản chép lời bài nghe" },
+    "Rollenspiel": { term: "das Rollenspiel (-e)", badge: "DaF · Methode", de: "Kommunikative Übungsform, bei der Lernende realistische Rollen übernehmen.", vi: "đóng vai giao tiếp theo tình huống" },
+    "Lückensatz": { term: "der Lückensatz (-̈e)", badge: "DaF · Übung", de: "Satz mit fehlendem Wort oder Wortteil zum gezielten Einsetzen.", vi: "câu điền vào chỗ trống" },
+    "Kriterienraster": { term: "das Kriterienraster (-)", badge: "DaF · DLL 7", de: "Tabellarische Übersicht mit klaren Maßstäben zur fairen Bewertung von Sprechen/Schreiben.", vi: "bảng tiêu chí chấm điểm minh bạch" },
+    "Rückfrage": { term: "die Rückfrage (-n)", badge: "DaF · Interaktion", de: "Gezielte Nachfrage, um eine Aussage zu klären oder sicherzustellen.", vi: "câu hỏi ngược lại để làm rõ thông tin" },
+    "Bauchgefühl": { term: "das Bauchgefühl", badge: "Alltag · C1", de: "Intuitive Einschätzung ohne objektive Kriterien.", vi: "cảm tính, trực giác chủ quan" },
     "Wechselpräpositionen": { term: "die Wechselpräposition (-en)", badge: "Grammatik", de: "Präpositionen (in, an, auf …), die je nach Wo/Wohin mit Dativ oder Akkusativ stehen.", vi: "giới từ hai cách (Dativ chỉ vị trí, Akkusativ chỉ hướng)" },
     "Wechselpräposition": { term: "die Wechselpräposition (-en)", badge: "Grammatik", de: "Präposition, die mit Dativ (Wo) oder Akkusativ (Wohin) verwendet wird.", vi: "giới từ hai cách" },
     "Satzglied": { term: "das Satzglied (-er)", badge: "Grammatik", de: "Ein einzelnes Wort oder eine Wortgruppe, die im Satz zusammen verschoben werden kann.", vi: "thành phần câu (đơn vị có thể di chuyển nguyên cụm)" },
@@ -63,15 +85,17 @@
     "Vorwissen": { term: "das Vorwissen", badge: "DaF · Didaktik", de: "Bereits vorhandene Kenntnisse und Erfahrungen, an die neuer Stoff anknüpft.", vi: "kiến thức / trải nghiệm sẵn có của người học" }
   };
 
+  const WORD_CHAR = /[A-Za-zÄÖÜäöüß-]/;
   let popEl = null;
   let arrowEl = null;
   let activeWordEl = null;
   let hideTimer = null;
-  let extraMap = null;
+  let dictMap = null;
   let matchRegex = null;
+  let indexedNouns = false;
 
   function buildDictionary() {
-    if (extraMap) return extraMap;
+    if (dictMap && (indexedNouns || !window.DLV3_NOUNS)) return dictMap;
     const map = {};
     for (const [k, v] of Object.entries(DAF_GLOSS)) {
       map[k.toLowerCase()] = v;
@@ -91,11 +115,26 @@
         }
       }
     }
-    extraMap = map;
-    const keys = Object.keys(map).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    if (keys.length) {
-      matchRegex = new RegExp(`(?<![A-Za-zÄÖÜäöüß-])(${keys.join('|')})(?![A-Za-zÄÖÜäöüß-])`, 'gi');
+    if (Array.isArray(window.DLV3_NOUNS)) {
+      indexedNouns = true;
+      for (const row of window.DLV3_NOUNS) {
+        const [art, word, pl, lvl, vi] = row;
+        if (!word || word.length < 6 || lvl === 'A1') continue;
+        const clean = String(word).trim();
+        const k = clean.toLowerCase();
+        if (!map[k] && !clean.includes(' ') && !clean.includes('/')) {
+          map[k] = {
+            term: `${art} ${clean}${pl ? ' (' + pl + ')' : ''}`,
+            badge: `Nomen · ${lvl || 'B1'}`,
+            de: '',
+            vi: vi || ''
+          };
+        }
+      }
     }
+    dictMap = map;
+    const keys = Object.keys(map).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    matchRegex = keys.length ? new RegExp(`(${keys.join('|')})`, 'gi') : null;
     return map;
   }
 
@@ -161,6 +200,7 @@
 
     const pop = ensurePopover();
     const body = pop.querySelector('.ig-body');
+    const hasDe = Boolean(entry.de);
     body.innerHTML = `
       <div class="ig-head">
         <div class="ig-term">${esc(entry.term)}</div>
@@ -169,8 +209,10 @@
           <button type="button" class="ig-close" aria-label="Schließen">✕</button>
         </div>
       </div>
-      ${entry.de ? `<p class="ig-def">${esc(entry.de)}</p>` : ''}
-      ${entry.vi ? `<button type="button" class="ig-vi-btn">Bedeutung einblenden</button><div class="ig-vi-txt" hidden>${esc(entry.vi)}</div>` : ''}
+      ${hasDe ? `<p class="ig-def">${esc(entry.de)}</p>` : ''}
+      ${entry.vi ? (hasDe
+        ? `<button type="button" class="ig-vi-btn">Bedeutung einblenden</button><div class="ig-vi-txt" hidden>${esc(entry.vi)}</div>`
+        : `<div class="ig-vi-txt" style="margin-top:0;padding-top:0;border-top:0">${esc(entry.vi)}</div>`) : ''}
     `;
 
     body.querySelector('.ig-close')?.addEventListener('click', e => { e.stopPropagation(); hide(); });
@@ -227,19 +269,26 @@
     for (const textNode of nodes) {
       const text = textNode.nodeValue;
       matchRegex.lastIndex = 0;
-      if (!matchRegex.test(text)) continue;
-      matchRegex.lastIndex = 0;
+      const hits = [];
+      let m;
+      while ((m = matchRegex.exec(text)) !== null) {
+        const before = m.index > 0 ? text[m.index - 1] : '';
+        const after = m.index + m[0].length < text.length ? text[m.index + m[0].length] : '';
+        if ((before && WORD_CHAR.test(before)) || (after && WORD_CHAR.test(after))) continue;
+        hits.push([m.index, m.index + m[0].length, m[0]]);
+      }
+      if (!hits.length) continue;
 
       const frag = document.createDocumentFragment();
       let last = 0;
-      let m;
-      while ((m = matchRegex.exec(text)) !== null) {
-        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      for (const [start, end, word] of hits) {
+        if (start < last) continue;
+        if (start > last) frag.appendChild(document.createTextNode(text.slice(last, start)));
         const span = document.createElement('span');
         span.className = 'ig-word';
-        span.dataset.ig = m[0].toLowerCase();
+        span.dataset.ig = word.toLowerCase();
         span.setAttribute('tabindex', '0');
-        span.textContent = m[0];
+        span.textContent = word;
         span.addEventListener('mouseenter', () => {
           if (window.matchMedia && window.matchMedia('(hover: hover)').matches) show(span);
         });
@@ -252,7 +301,7 @@
           else show(span);
         });
         frag.appendChild(span);
-        last = m.index + m[0].length;
+        last = end;
       }
       if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
       textNode.parentNode.replaceChild(frag, textNode);

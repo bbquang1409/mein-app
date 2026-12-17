@@ -1,9 +1,17 @@
 .ig-word {
-  border-bottom: 1.5px dashed rgba(36, 125, 82, 0.55);
+  border-bottom: 2px dotted rgba(27, 99, 64, 0.65);
   cursor: pointer;
   border-radius: 3px;
   transition: background 120ms ease, border-color 120ms ease;
   padding: 0 1px;
+}
+.hero-card .ig-word {
+  border-bottom-color: rgba(255, 255, 255, 0.8);
+}
+.hero-card .ig-word:hover,
+.hero-card .ig-word.ig-active {
+  background: rgba(255, 255, 255, 0.18);
+  border-bottom-color: #ffffff;
 }
 .ig-word:hover,
 .ig-word.ig-active {
